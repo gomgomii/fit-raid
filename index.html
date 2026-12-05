@@ -380,7 +380,7 @@ function tone(f,d,type,vol,at,f2){if(!actx||!DB.set.snd)return;const t=actx.curr
 const SFX={hit(){tone(180,.09,"square",.1,0,90);tone(1200,.05,"triangle",.07);},big(){tone(120,.25,"sawtooth",.14,0,40);tone(900,.12,"triangle",.1,.02,1600);},
   ko(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,"triangle",.16,i*.07));},tick(){tone(880,.07,"square",.08);},go(){tone(660,.1,"square",.12);tone(990,.25,"square",.12,.1);},
   warn(){for(let i=0;i<3;i++)tone(330,.18,"sawtooth",.12,i*.25,220);},win(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.3,"triangle",.16,i*.11));},
-  bad(){tone(300,.2,"sine",.12,0,180);},dodge(){tone(500,.08,"triangle",.12,0,1200);},shallow(){tone(440,.08,"sine",.07);}};
+  bad(){tone(300,.2,"sine",.12,0,180);},step(){tone(740,.06,"triangle",.06);},dodge(){tone(500,.08,"triangle",.12,0,1200);},shallow(){tone(440,.08,"sine",.07);}};
 function say(t){if(!DB.set.voice||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=1.12;speechSynthesis.speak(u);}catch(e){}}
 function hush(){try{speechSynthesis.cancel();}catch(e){}}
 // 운동 중 비트 (120BPM)
@@ -466,23 +466,25 @@ function features(now){
 }
 
 /* 횟수 세기 (대충 하면 안 셈) */
-function mkCtr(mv){return{mv,c:MV[mv].ctr,st:1,s:[1,1],m:[9,9],min:9,z:0,g:0,jw:0};}
+function mkCtr(mv,cfg){return{mv,c:cfg?cfg.c:MV[mv].ctr,thr:cfg&&cfg.thr,st:1,s:[1,1],m:[9,9],min:9,z:0,g:0,jw:0,acc:0,lt:0};}
+// 준비 운동 동작도 셈 (느슨한 기준)
+const WARMCTR={march:{c:"knee",thr:.74},circle:{c:"circle"},bend:{c:"bend"},half:{c:"squat",thr:.72},twist:{c:"twist"},kneeS:{c:"knee",thr:.62},roll:{c:"move"},step:{c:"side",thr:.2}};
 function stepCtr(C,lv){
   const o={rep:0,shallow:0,bonus:0};if(!F.vis){C.g=0;return o;}
   const X=L.X,Y=L.Y,V=L.V;
   if(C.c==="squat"){
     if(!F.legs){C.g=0;o.legs=1;return o;}
-    const q=F.q,thr=TQ[lv];C.g=clamp((1-q)/(1-thr),0,1.25);
-    if(C.st===1){if(q>.85){C.st=0;C.min=9;}}
-    else if(C.st===0){if(q<thr){C.st=2;}else if(q<.85)C.min=Math.min(C.min,q);else{if(C.min<.8)o.shallow=1;C.min=9;}}
-    else if(C.st===2&&q>.82){C.st=0;C.min=9;o.rep=1;C.jw=performance.now()+900;}
+    const q=F.q,thr=C.thr||TQ[lv],upQ=Math.max(.82,thr+.1);C.g=clamp((1-q)/(1-thr),0,1.25);
+    if(C.st===1){if(q>Math.max(.85,thr+.12)){C.st=0;C.min=9;}}
+    else if(C.st===0){if(q<thr){C.st=2;}else if(q<.85)C.min=Math.min(C.min,q);else{if(C.min<.8&&!C.thr)o.shallow=1;C.min=9;}}
+    else if(C.st===2&&q>upQ){C.st=0;C.min=9;o.rep=1;C.jw=performance.now()+900;}
     if(C.jw&&performance.now()<C.jw&&F.hipY<CAL.hipY-.12*CAL.R*F.sw){C.jw=0;o.bonus=1;}
   }else if(C.c==="knee"){
     if(!F.legs){C.g=0;o.legs=1;return o;}
-    const thr=C.mv==="run"?(lv===1?.72:.64):TK[lv],qs=[F.qL,F.qR];let g=0;
+    const thr=C.thr||(C.mv==="run"?(lv===1?.72:.64):TK[lv]),upK=Math.max(.82,thr+.1),qs=[F.qL,F.qR];let g=0;
     for(let i=0;i<2;i++){const qi=qs[i],qo=qs[1-i];g=Math.max(g,(1-qi)/(1-thr));
-      if(C.s[i]===0){if(qi<thr&&qo>.72){C.s[i]=2;o.rep++;}else if(qi<.86)C.m[i]=Math.min(C.m[i],qi);else{if(C.m[i]<.78&&qo>.72)o.shallow=1;C.m[i]=9;}}
-      else if(qi>.82){C.s[i]=0;C.m[i]=9;}}
+      if(C.s[i]===0){if(qi<thr&&qo>Math.max(.72,thr+.1)){C.s[i]=2;o.rep++;}else if(qi<.86)C.m[i]=Math.min(C.m[i],qi);else{if(C.m[i]<.78&&qo>.72&&!C.thr)o.shallow=1;C.m[i]=9;}}
+      else if(qi>upK){C.s[i]=0;C.m[i]=9;}}
     C.g=clamp(g,0,1.25);
   }else if(C.c==="punch"){
     let g=0;
@@ -493,7 +495,7 @@ function stepCtr(C,lv){
       else if(ext<.72||ea<100){C.s[i]=0;}}
     C.g=clamp(g,0,1.25);
   }else if(C.c==="side"){
-    const thr=TS[lv],dx=(F.hipX-CAL.cx)/F.sw;C.g=clamp(Math.abs(dx)/thr,0,1.25);
+    const thr=C.thr||TS[lv],dx=(F.hipX-CAL.cx)/F.sw;C.g=clamp(Math.abs(dx)/thr,0,1.25);
     const z=dx<-thr?-1:dx>thr?1:0;
     if(z!==0&&z!==C.z){C.z=z;o.rep=1;}
     CAL.cx+=(F.hipX-CAL.cx)*.0025;
@@ -504,6 +506,15 @@ function stepCtr(C,lv){
     if(C.st===2){if(down){C.st=0;C.min=0;}}
     else if(C.st===1){if(down)C.st=0;}
     else{if(up){C.st=2;o.rep=1;C.min=0;}else if(wy<F.shY-.08)C.min=1;else if(down&&C.min){o.shallow=1;C.min=0;}}
+  }else if(C.c==="circle"){ // 팔 돌리기: 손목이 머리 위 → 어깨 아래
+    const wy=Math.min(Y[15],Y[16]);C.g=clamp((F.shY+.25*F.torso-wy)/Math.max(.05,F.shY+.25*F.torso-F.noseY),0,1.25);
+    if(C.st!==2){if(wy<F.noseY){C.st=2;o.rep=1;}}else if(Y[15]>F.shY+.1&&Y[16]>F.shY+.1)C.st=0;
+  }else if(C.c==="bend"||C.c==="twist"){ // 옆구리: 어깨가 엉덩이보다 옆으로 / 몸통: 두 손이 몸 가운데를 넘어 좌우로
+    const shX=(X[11]+X[12])/2,d=C.c==="bend"?(shX-F.hipX)/F.sw:((X[15]+X[16])/2-shX)/F.sw,thr=C.c==="bend"?.2:.35;C.g=clamp(Math.abs(d)/thr,0,1.25);
+    const z=d<-thr?-1:d>thr?1:0;if(z!==0&&z!==C.z){C.z=z;o.rep=1;}
+  }else if(C.c==="move"){ // 어깨 돌리기 등: 움직이는 시간으로
+    const now=performance.now(),dt=C.lt?Math.min(.2,(now-C.lt)/1000):0;C.lt=now;C.g=clamp(F.energy/3,0,1.25);
+    if(F.energy>1.8){C.acc+=dt;if(C.acc>=1.5){C.acc=0;o.rep=1;}}
   }else if(C.c==="jack"){
     if(!F.legs){C.g=0;o.legs=1;return o;}
     const armsUp=Y[15]<F.shY&&Y[16]<F.shY,armsDn=Y[15]>F.shY+.25*F.torso&&Y[16]>F.shY+.25*F.torso,thr=TJ[lv];
@@ -785,6 +796,7 @@ function enterSeg(i){
       if(s.bossIntro){spawnBoss();G.mob=G.boss;setTimeout(()=>{if(G&&seg()===s){SFX.warn();}},300);G.banner={t:"⚠ WARNING ⚠",s:G.bossSp.n+" 등장!",life:3.2,col:"#ff4d5e"};say("경고! "+G.bossSp.n+" 등장! 숨 고르고, 다음은 "+m.n);}
       else say(s.round===0?"레이드 시작! 첫 동작은 "+m.n:"좋아요! 숨 고르기. 다음은 "+m.n);}
     else if(s.ty==="warm"||s.ty==="cool"){$("mIc").textContent=s.ty==="warm"?"🔥":"🌿";$("mNm").textContent=s.w.n;$("mTip").textContent=s.w.tip;$("mUnit").textContent="";
+      if(s.ty==="warm"){G.ctr=mkCtr(null,WARMCTR[s.w.k]||{c:"move"});G.segReps=0;G.wLast=G.el;G.wIdle=0;}
       const first=G.tl[i-1].ty!==s.ty;say((first?(s.ty==="warm"?"준비 운동부터 해요. ":"레이드 끝! 마무리 스트레칭이에요. "):"")+s.w.n);if(!first)SFX.tick();
       if(s.ty==="cool"&&first){G.mob=null;}}
     else if(s.ty==="ready"){$("mIc").textContent="⏳";$("mNm").textContent="곧 시작";$("mTip").textContent="몸 전체가 오른쪽 위 화면에 보이게 서 주세요";$("mUnit").textContent="";say("핏 레이드를 시작합니다. 몸 전체가 보이게 서 주세요");}
@@ -865,7 +877,12 @@ function tick(dt,now){
     if(G.el-G.lastRep>Math.max(3,2.4/MV[s.mv].rate)&&G.combo){G.combo=0;}
     bossAttack();
   }else{G.atk=null;}
-  if(s.ty==="warm")G.heat=clamp(G.heat+(G.noCam?1:clamp(F.energy/4,0,1.3))*dt*100/(COURSE[G.course].warm*30*.8),0,100);
+  if(s.ty==="warm"){const Wt=COURSE[G.course].warm*30;
+    if(G.noCam)G.heat=clamp(G.heat+dt*100/(Wt*.8),0,100);
+    else{const o=stepCtr(G.ctr,G.lvl);
+      if(o.rep){G.segReps+=o.rep;G.wLast=G.el;G.heat=clamp(G.heat+o.rep*100/(Wt*.75),0,100);SFX.step();$("mFb").className="fb";$("mFb").textContent=G.segReps%5===0?"좋아요! 체온 "+Math.round(G.heat)+"% 🔥":pick(["좋아요!","그렇죠!","잘하고 있어요!","가볍게~"]);}
+      else if(G.el-G.wLast>4){const msg=F.energy>2.5?"지금은 '"+s.w.n+"'! 그림처럼 따라 해요":"같이 움직여요! 🙂";if($("mFb").textContent!==msg){$("mFb").className="fb bad";$("mFb").textContent=msg;if(!G.wHint||G.el-G.wHint>12){G.wHint=G.el;say(F.energy>2.5?s.w.n+", 그림처럼 따라 해요":"같이 움직여요");}}}}}
+  if(s.ty==="cool"&&!G.noCam&&Math.floor(G.t*2)!==G.cHalf){G.cHalf=Math.floor(G.t*2);const calm=F.energy<2.2;$("mFb").className=calm?"fb":"fb bad";$("mFb").textContent=!F.vis?"화면 안에서 해요":s.w.k==="breath"?((G.t%8)<4?"코로 들이쉬고…":"입으로 길게 내쉬고…"):calm?"좋아요, 그대로 버텨요 ✓":"천천히~ 가만히 버텨요";}
   // 반으로 나뉜 스트레칭 안내
   if((s.ty==="warm"||s.ty==="cool")&&s.w.half&&!s.halfSaid&&G.t>=s.dur/2){s.halfSaid=1;say(s.w.half);SFX.tick();}
   // 초읽기
@@ -964,7 +981,9 @@ function hud(now){
   const s=seg();if(!s)return;const left=s.dur-G.t;
   $("pClock").textContent=fmt(left);$("pClock").classList.toggle("hot",s.ty==="work"&&left<=5);
   $("pKcal").textContent=Math.round(G.kcal);$("pLeft").textContent=fmt(G.T-(s.t0+G.t));
-  if(s.ty==="work"){$("mReps").textContent=G.reps[s.mv]-G.rStart;$("mCombo").textContent=G.combo>=3?"🔥 "+G.combo+" 콤보":"";
+  if(s.ty==="warm"&&G.ctr){$("mReps").textContent=G.segReps;$("mUnit").textContent="회";$("mCombo").textContent="";$("aBig").textContent=G.segReps?G.segReps+"회":"";
+    const gq=G.ctr.g;$("mGauge").firstElementChild.style.width=clamp(gq/1.2,0,1)*100+"%";$("mGauge").classList.toggle("full",gq>=1);$("mGauge").style.visibility="visible";}
+  else if(s.ty==="work"){$("mReps").textContent=G.reps[s.mv]-G.rStart;$("mCombo").textContent=G.combo>=3?"🔥 "+G.combo+" 콤보":"";
     const gq=G.ctr?G.ctr.g:0;$("mGauge").firstElementChild.style.width=clamp(gq/1.2,0,1)*100+"%";$("mGauge").classList.toggle("full",gq>=1);$("mGauge").style.visibility="visible";}
   else{$("mGauge").style.visibility="hidden";if(s.ty==="rest"||s.ty==="ready")$("aBig").textContent=Math.ceil(left);else $("aBig").textContent="";}
   const cw=$("camWarn");const legsMissing=s.ty==="work"&&G.ctr&&["squat","knee","jack"].includes(G.ctr.c)&&F.vis&&!F.legs;
