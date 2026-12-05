@@ -1,4 +1,5 @@
 # 공개 주소(GitHub Pages)에는 게임 파일만 올립니다. 메모·실행 스크립트는 이 PC에만.
 *
 !index.html
+!chase.html
 !.gitignore
