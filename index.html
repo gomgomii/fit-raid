@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>핏 레이드 — 집에서 보스 사냥</title>
+<title>핏 레이드 — 집에서 몸 게임 (체이스 · 레이드)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
@@ -72,7 +72,7 @@ input[type=number]{width:110px;padding:11px 12px;border-radius:12px;border:1.5px
 .panel{padding:20px;margin-bottom:18px}
 .wchart{width:100%;height:190px}
 .list{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto}
-.it{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14px}
+.it{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14px}
 .it b{font-family:var(--hd);font-weight:400;font-size:18px}
 .tag{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.1);margin-left:6px}
 .tag.w{background:rgba(255,210,61,.18);color:var(--gold)}
@@ -185,15 +185,57 @@ input[type=number]{width:110px;padding:11px 12px;border-radius:12px;border:1.5px
   .ckside h2{font-size:28px}.cl li{padding:10px 14px;font-size:16px}
   .race .diff{min-width:0;font-size:20px}
 }
+:root{--amber:#ffb02e}
+.mc .nm{font-size:32px}
+/* 처음 화면: 오늘 뭐 할까? */
+.ask{text-align:right;font-family:var(--hd);font-size:34px;line-height:1.1}
+.ask small{display:block;font-family:var(--bd);font-size:13px;font-weight:700;letter-spacing:3px;color:var(--dim)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.mode{position:relative;height:164px;border-radius:22px;overflow:hidden;text-align:left;border:2px solid var(--line);background:#0b0e20;transition:transform .15s,opacity .15s,box-shadow .15s;opacity:.6}
+.mode canvas{position:absolute;inset:0;width:100%;height:100%}
+.mode .mt{position:absolute;left:18px;top:14px;right:18px;text-shadow:0 2px 10px #000,0 0 3px #000;pointer-events:none}
+.mode .mt b{display:block;font-family:var(--hd);font-weight:400;font-size:36px;line-height:1.05}
+.mode .mt span{font-size:15px;font-weight:800;color:#eef1ff}
+.mode .mt i{font-style:normal;display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#e3e8ff;text-shadow:none}
+.mode .ck{position:absolute;right:14px;bottom:12px;font-family:var(--hd);font-size:17px;padding:5px 14px;border-radius:999px;color:#111;display:none}
+.mode:hover{opacity:.9;transform:translateY(-2px)}
+.mode.on{opacity:1}
+.mode.chase.on{border-color:#c6ff3d;box-shadow:0 0 0 2px #c6ff3d inset,0 0 36px rgba(198,255,61,.25)}
+.mode.raid.on{border-color:#ff4fa3;box-shadow:0 0 0 2px #ff4fa3 inset,0 0 36px rgba(255,79,163,.28)}
+.mode.chase .ck{background:#c6ff3d}.mode.raid .ck{background:#ff4fa3}
+.mode.on .ck{display:block}
+.mode.chase .mt b{color:#c6ff3d}.mode.raid .mt b{color:#ff8ac4}
+#hList{max-height:168px;margin-top:10px}
+#home .bars{height:96px}
+@media (max-width:900px){#home .grid>.setup{order:-1}}
+@media (min-width:901px) and (max-height:980px){.mode{height:134px}.mode .mt b{font-size:30px}.mode .mt i{margin-top:5px}#home .bars{height:80px}}
+/* 체이스 모습 (빨강·라임) */
+body.g-chase{--lime:#c6ff3d;--red:#ff3b4f;--cyan:#39e0ff;--violet:#9b7bff;--orange:#ff8a3d;background:radial-gradient(1100px 650px at 88% -12%,#4a0f22 0%,transparent 60%),radial-gradient(1000px 700px at -12% 112%,#0b3a2a 0%,transparent 55%),#070912}
+body.g-chase .go{background:linear-gradient(100deg,var(--lime),var(--amber) 50%,var(--red));color:#170a0a;box-shadow:0 10px 40px rgba(255,59,79,.35),0 0 0 2px rgba(255,255,255,.25) inset}
+body.g-chase .seg button.on{background:linear-gradient(135deg,rgba(198,255,61,.2),rgba(255,59,79,.2));border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset,0 6px 24px rgba(198,255,61,.14)}
+body.g-chase .reps .cb{color:var(--lime);font-size:24px}
+body.g-chase .track .fill{background:linear-gradient(90deg,var(--lime),var(--amber))}
+.mc.obs{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset,0 0 40px rgba(255,59,79,.3);animation:obsp .45s infinite alternate}
+@keyframes obsp{to{background:rgba(255,59,79,.13)}}
+.chip.run{border-color:var(--lime);color:var(--lime)}.chip.fin{border-color:var(--red);color:#fff;background:var(--red);animation:pulse 1s infinite}
+.chip.hide{border-color:var(--cyan);color:var(--cyan)}
+.pd .sc small{font-size:14px}
+.podium{height:230px;margin:6px 0 10px}.pd.p1 .blk{height:100px}.pd.p2 .blk{height:70px}.pd.p3 .blk{height:48px}.rh h1{font-size:48px}.pd{gap:5px}.pd .who{font-size:36px}
+@media (max-width:900px){.mode{height:160px}.mode .mt b{font-size:30px}}
+@media (orientation:portrait){.top{flex-wrap:wrap}.aov .t3{max-width:52%}}
 </style>
 </head>
 <body>
 
-<!-- 홈 -->
+<!-- 처음 화면: 오늘 뭐 할까? -->
 <section class="screen on" id="home"><div class="wrap">
   <div class="top">
-    <div class="logo">핏 레이드<em>HOME BOSS RAID · 집에서 보스 사냥</em></div>
-    <div class="bossday"><div class="k">오늘의 보스</div><div class="v" id="hBoss"></div></div>
+    <div class="logo">핏 레이드<em>HOME FIT · 집에서 몸 게임</em></div>
+    <div class="ask"><small>TODAY</small>오늘 뭐 할까?</div>
+  </div>
+  <div class="modes">
+    <button class="mode chase" data-g="chase"><canvas id="mcChase"></canvas><div class="mt"><b>🏃 체이스</b><span>땀 빼는 날 · 괴물에게서 달아나기</span><br><i id="mcChaseI"></i></div><div class="ck">오늘은 이거 ✓</div></button>
+    <button class="mode raid" data-g="raid"><canvas id="mcRaid"></canvas><div class="mt"><b>⚔️ 레이드</b><span>힘 기르는 날 · 온몸 근력으로 보스 사냥</span><br><i id="mcRaidI"></i></div><div class="ck">오늘은 이거 ✓</div></button>
   </div>
   <div class="grid">
     <div>
@@ -204,24 +246,20 @@ input[type=number]{width:110px;padding:11px 12px;border-radius:12px;border:1.5px
       </div>
       <div class="week glass"><h3><span>최근 7일 운동 시간</span><span id="hBest"></span></h3><div class="bars" id="hBars"></div></div>
       <div class="glass panel" style="margin-top:14px;margin-bottom:0">
-        <h3><span>오늘의 한마디</span></h3>
-        <div id="hMsg" style="font-size:17px;line-height:1.6;font-weight:600"></div>
+        <h3><span>오늘의 한마디</span><span id="hCnt"></span></h3>
+        <div id="hMsg" style="font-size:16px;line-height:1.55;font-weight:600"></div>
+        <div class="list" id="hList"></div>
       </div>
     </div>
     <div class="setup glass">
-      <div class="row"><label>코스</label><div class="seg" data-k="course">
-        <button data-v="10">10분<small>가볍게</small></button><button data-v="20">20분<small>딱 좋게</small></button><button data-v="30">30분<small>제대로</small></button></div></div>
-      <div class="row"><label>모드</label><div class="seg" data-k="mode">
-        <button data-v="quiet">🤫 조용히<small>점프 없음 · 층간소음 걱정 끝</small></button><button data-v="loud">🔥 신나게<small>점프 동작 포함</small></button></div></div>
-      <div class="row"><label>세기 (운동/쉬기)</label><div class="seg" data-k="lvl">
-        <button data-v="1">살살<small>30초/30초</small></button><button data-v="2">보통<small>40초/20초</small></button><button data-v="3">빡세게<small>45초/15초</small></button></div></div>
+      <div id="hSetup"></div>
       <div class="row"><label>몸무게 · 소리</label><div class="inl">
         <input type="number" id="kg" min="30" max="200" step="0.1" placeholder="몸무게"><span>kg</span>
         <button class="tg" id="tSnd">🔊 효과음·비트</button><button class="tg" id="tVoice">🗣 음성 안내</button></div></div>
       <div class="plan" id="hPlan"></div>
-      <button class="go" id="goBtn">레이드 시작 ▶</button>
-      <div class="sub"><button class="btn" id="recBtn" style="flex:1">📈 기록 · 몸무게</button><a class="btn" href="chase.html" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;border-color:rgba(198,255,61,.5)">👹 2편 · 도망쳐! 추격전 →</a></div>
-      <p class="priv">🔒 캠 영상은 이 컴퓨터 안에서만 몸 인식에 쓰고 어디에도 보내지 않아요. 몸무게와 기록도 이 컴퓨터(이 브라우저)에만 저장돼요.<br>칼로리는 대략 값이에요 (MET × 몸무게 × 시간).</p>
+      <button class="go" id="goBtn">시작 ▶</button>
+      <div class="sub"><button class="btn" id="recBtn" style="flex:1">📈 기록 · 몸무게</button></div>
+      <p class="priv">🔒 캠 영상은 이 기기 안에서만 몸 인식에 쓰고 어디에도 보내지 않아요. 몸무게와 기록도 이 기기(이 브라우저)에만 저장돼요. 체이스와 레이드 기록은 한곳에 모여 연속 일수·주간 시간이 합쳐져요.<br>칼로리는 대략 값이에요 (MET × 몸무게 × 시간).</p>
     </div>
   </div>
 </div></section>
@@ -237,7 +275,7 @@ input[type=number]{width:110px;padding:11px 12px;border-radius:12px;border:1.5px
         <div class="stat glass"><div class="k">모은 칼로리(대략)</div><div class="v" id="rKcal">0</div><div class="s">kcal</div></div>
       </div>
       <div class="glass panel"><h3><span>최근 4주 · 하루 운동 시간(분)</span></h3><svg class="wchart" id="rChart"></svg></div>
-      <div class="glass panel"><h3><span>지난 레이드</span></h3><div class="list" id="rList"></div></div>
+      <div class="glass panel"><h3><span>지난 운동 (체이스 · 레이드)</span></h3><div class="list" id="rList"></div></div>
     </div>
     <div>
       <div class="glass panel"><h3><span>몸무게</span><span id="rWdiff"></span></h3>
@@ -280,18 +318,18 @@ input[type=number]{width:110px;padding:11px 12px;border-radius:12px;border:1.5px
       <div class="aov" id="aov"><div class="t1" id="aT1"></div><div class="t2" id="aT2"></div><div class="t3" id="aT3"></div><div class="big" id="aBig"></div></div></div>
     <div class="side">
       <div class="cam" id="plCam"><canvas id="plCv"></canvas><div class="camwarn" id="camWarn">몸이 안 보여요 · 화면 안으로!</div></div>
-      <div class="mc glass">
+      <div class="mc glass" id="mc">
         <div class="mvh"><span class="ic" id="mIc"></span><span class="nm" id="mNm"></span></div>
         <div class="mvtip" id="mTip"></div>
         <div class="gauge" id="mGauge"><i></i><em></em></div>
         <div class="fb" id="mFb"></div>
-        <div class="reps"><b id="mReps">0</b><span id="mUnit">회</span><span class="cb" id="mCombo"></span></div>
+        <div class="reps"><b id="mReps">0</b><span id="mUnit"></span><span class="cb" id="mCombo"></span></div>
       </div>
     </div>
   </div>
-  <div class="race glass" id="race"><div class="lb" id="raceLb">지난번 나</div><div class="track" id="track"><div class="fill" id="trFill"></div><div class="runner gh" id="trGh">👻</div><div class="runner" id="trMe">🔥</div><div class="flag">🏁</div></div><div class="diff" id="raceDiff"></div></div>
+  <div class="race glass" id="race"><div class="lb" id="raceLb">지난번 나</div><div class="track" id="track"><div class="fill" id="trFill"></div><div class="runner gh" id="trGh">👻</div><div class="runner" id="trMe">🏃</div><div class="flag">🏁</div></div><div class="diff" id="raceDiff"></div></div>
 </div>
-<div class="ov" id="pauseOv"><h2>잠깐 멈춤</h2><p style="color:var(--dim);font-size:18px">숨 고르고 준비되면 계속해요</p><div class="inl"><button class="go" id="resume" style="width:auto;padding:16px 40px;font-size:24px">계속하기 ▶</button><button class="btn" id="endNow">여기서 끝내기 (기록은 저장)</button></div></div>
+<div class="ov" id="pauseOv"><h2>잠깐 멈춤</h2><p id="pauseMsg" style="color:var(--dim);font-size:18px">숨 고르고 준비되면 계속해요</p><div class="inl"><button class="go" id="resume" style="width:auto;padding:16px 40px;font-size:24px">계속하기 ▶</button><button class="btn" id="endNow">여기서 끝내기 (기록은 저장)</button></div></div>
 </section>
 
 <!-- 결과 -->
@@ -301,19 +339,18 @@ input[type=number]{width:110px;padding:11px 12px;border-radius:12px;border:1.5px
   <div class="rgrid">
     <div class="stat glass"><div class="k">운동 시간</div><div class="v" id="rsTime">0:00</div></div>
     <div class="stat glass fire"><div class="k">칼로리 (대략)</div><div class="v" id="rsKcal">0</div><div class="s" id="rsKcalS"></div></div>
-    <div class="stat glass"><div class="k">총 공격력</div><div class="v" id="rsDmg">0</div><div class="s" id="rsDmgS"></div></div>
+    <div class="stat glass"><div class="k" id="rsK3">총 공격력</div><div class="v" id="rsDmg">0</div><div class="s" id="rsDmgS"></div></div>
     <div class="stat glass"><div class="k">연속</div><div class="v" id="rsStreak">1일</div><div class="s" id="rsStreakS"></div></div>
   </div>
   <div class="grid">
     <div class="cmp glass"><h3 class="hd" style="font-size:20px;margin-bottom:6px">동작별 (지난번과 비교)</h3><div id="rsMoves"></div></div>
-    <div class="cmp glass"><h3 class="hd" style="font-size:20px;margin-bottom:6px">오늘의 사냥</h3><div id="rsHunt"></div></div>
+    <div class="cmp glass"><h3 class="hd" style="font-size:20px;margin-bottom:6px" id="rsHuntH">오늘의 사냥</h3><div id="rsHunt"></div></div>
   </div>
   <div class="sub" style="justify-content:center;margin-top:18px"><button class="go" id="rsHome" style="width:auto;padding:16px 46px;font-size:24px">처음으로</button><button class="btn" id="rsRec">📈 기록 보기</button></div>
   <p class="note">칼로리는 MET × 몸무게 × 시간으로 낸 대략 값이에요. 실제와 다를 수 있어요.</p>
 </div></section>
 
 <video id="vid" playsinline muted style="display:none"></video>
-<input type="file" hidden>
 
 <script>
 "use strict";
@@ -331,25 +368,52 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const WD="일월화수목금토";
 
-/* ───────── 저장 (이 브라우저 안에만) ───────── */
-const KEY="hf_v1";
-const DEF={kg:0,weights:[],sessions:[],rates:{},set:{course:20,mode:"quiet",lvl:2,snd:1,voice:1}};
+/* ───────── 저장 (이 브라우저 안에만) ─────────
+   기록·몸무게·레이드 설정: hf_v1 (예전 1편 그대로). 체이스 설정은 hf_v1.chase — 처음 한 번 예전 2편의 hf_chase_v1에서 읽어 와요. */
+const KEY="hf_v1",CKEY="hf_chase_v1";
+const DEF={kg:0,weights:[],sessions:[],rates:{},set:{course:20,mode:"quiet",lvl:2,snd:1,voice:1,game:""},chase:null};
+const pickIn=(v,ok,d)=>ok.includes(v)?v:d;
 let DB=load();
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");const d=Object.assign({},DEF,o);d.set=Object.assign({},DEF.set,o.set||{});d.rates=d.rates||{};d.weights=Array.isArray(d.weights)?d.weights:[];d.sessions=Array.isArray(d.sessions)?d.sessions:[];return d;}catch(e){return JSON.parse(JSON.stringify(DEF));}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+function load(){let d,o={};
+  try{o=JSON.parse(localStorage.getItem(KEY)||"{}")||{};if(typeof o!=="object"||Array.isArray(o))o={};}catch(e){o={};}
+  d=Object.assign({},DEF,o);d.set=Object.assign({},DEF.set,o.set||{});
+  d.rates=d.rates&&typeof d.rates==="object"?d.rates:{};d.weights=Array.isArray(d.weights)?d.weights:[];d.sessions=Array.isArray(d.sessions)?d.sessions:[];
+  d.set.course=pickIn(+d.set.course,[10,20,30],20);d.set.mode=pickIn(d.set.mode,["quiet","loud"],"quiet");d.set.lvl=pickIn(+d.set.lvl,[1,2,3],2);
+  if(!d.chase||typeof d.chase!=="object"){let c={};try{c=JSON.parse(localStorage.getItem(CKEY)||"{}")||{};}catch(e){c={};}
+    d.chase={set:Object.assign({},c.set||{}),rates:Object.assign({},c.rates||{})};}
+  const cs=d.chase.set=Object.assign({},d.chase.set||{});cs.course=pickIn(+cs.course,[5,10,15],10);cs.mode=pickIn(cs.mode,["quiet","loud"],"quiet");cs.lvl=pickIn(+cs.lvl,[1,2,3],2);
+  delete cs.snd;delete cs.voice;d.chase.rates=d.chase.rates&&typeof d.chase.rates==="object"?d.chase.rates:{};
+  if(d.set.game!=="chase"&&d.set.game!=="raid"){const l=d.sessions[d.sessions.length-1];d.set.game=l&&l.game==="chase"?"chase":"raid";}
+  return d;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true;}catch(e){return false;}}
+// 기록 한 판 더하기: 다른 탭에서 쌓인 기록을 지우지 않게 저장소를 새로 읽고 더함
+function addSession(rec){const cur=load();DB.sessions=cur.sessions;DB.weights=cur.weights;DB.sessions.push(rec);if(DB.sessions.length>800)DB.sessions.splice(0,DB.sessions.length-800);return save();}
 const kgNow=()=>DB.kg>=30?DB.kg:60;
+const isChase=s=>s&&s.game==="chase";
 
-/* ───────── 동작·코스 ───────── */
+/* ───────── 동작 (체이스·레이드가 같이 씀) ───────── */
 const MV={
-  squat:{n:"스쿼트",ic:"🦵",dmg:9,rate:.42,met:5,col:"#3ee6ff",tip:"발은 어깨너비, 엉덩이를 뒤로 빼며 허벅지가 바닥과 나란해질 때까지 앉았다 일어나요",ctr:"squat",fb:"더 깊이 앉아요!"},
-  punch:{n:"복싱 펀치",ic:"🥊",dmg:2.4,rate:1.7,met:6,col:"#ff4fa3",tip:"주먹은 턱 앞에. 대각선 앞으로 팔을 쭉 뻗었다 당겨요. 왼손 오른손 번갈아",ctr:"punch",fb:"팔을 더 쭉!"},
-  knee:{n:"무릎 올리기",ic:"🦿",dmg:2.6,rate:1.5,met:5,col:"#b6ff3b",tip:"무릎을 배꼽 높이까지 번갈아 올려요. 발은 사뿐히 (쿵 없이)",ctr:"knee",fb:"무릎을 더 높이!"},
-  side:{n:"사이드 스텝",ic:"↔️",dmg:4.4,rate:.9,met:4.5,col:"#ffd23d",tip:"옆으로 크게 한 걸음, 반대쪽으로 크게 한 걸음. 팔도 같이 흔들어요",ctr:"side",fb:"더 크게 옆으로!"},
-  press:{n:"하늘 찌르기",ic:"🙌",dmg:6.5,rate:.62,met:4.5,col:"#8b6bff",tip:"두 주먹을 어깨에서 머리 위로 쭉 뻗었다 어깨로 내려요",ctr:"press",fb:"팔을 끝까지 쭉!"},
-  jack:{n:"팔벌려 뛰기",ic:"⭐",dmg:4.2,rate:1,met:8,col:"#ff9a3d",tip:"뛰면서 팔은 머리 위로, 발은 넓게 → 다시 모아요",ctr:"jack",fb:"팔다리를 더 크게!",jump:1},
-  jsquat:{n:"점프 스쿼트",ic:"🚀",dmg:12,rate:.36,met:8,col:"#ff4d5e",tip:"깊게 앉았다가 위로 폴짝! 착지는 무릎을 굽혀 부드럽게",ctr:"squat",fb:"더 깊이 앉아요!",jump:1},
-  run:{n:"제자리 뛰기",ic:"🏃",dmg:1.7,rate:2.4,met:8,col:"#3dffb0",tip:"무릎을 높이 올리며 가볍게 콩콩 뛰어요",ctr:"knee",fb:"무릎을 더 높이!",jump:1}};
-const SETS={quiet:["squat","punch","knee","side","press"],loud:["squat","jack","punch","run","jsquat","knee","side","press"]};
+  // 체이스: 달리기와 장애물
+  run:{n:"빠른 무릎 올리기",ic:"🏃",ctr:"knee",met:8,col:"#c6ff3d",tip:"무릎을 번갈아 빠르게! 발은 사뿐히, 쿵 없이"},
+  squat:{n:"스쿼트",ic:"🦵",ctr:"squat",met:5,col:"#39e0ff",tip:"엉덩이를 뒤로 빼며 깊게 쏙 앉아요"},
+  punch:{n:"복싱 펀치",ic:"🥊",ctr:"punch",met:6,col:"#ff4fa3",tip:"주먹을 앞으로 쭉쭉! 왼손 오른손 번갈아"},
+  side:{n:"사이드 스텝",ic:"↔️",ctr:"side",met:5,col:"#ffd23d",tip:"옆으로 크게 한 걸음, 반대쪽으로 크게 한 걸음"},
+  press:{n:"하늘 찌르기",ic:"🙌",ctr:"press",met:5,col:"#9b7bff",tip:"두 주먹을 어깨에서 머리 위로 쭉!"},
+  jack:{n:"팔벌려 뛰기",ic:"⭐",ctr:"jack",met:8,col:"#ff8a3d",tip:"팔은 머리 위로, 발은 넓게 → 다시 모아요"},
+  jsquat:{n:"점프 스쿼트",ic:"🚀",ctr:"squat",met:8,col:"#ff3b4f",tip:"깊게 앉았다가 위로 폴짝! 착지는 무릎을 굽혀 부드럽게",dmg:12,rate:.34,fb:"더 깊이 앉아요!",jump:1},
+  // 레이드: 온몸 근력 (자세 점수가 공격력)
+  slowsq:{n:"천천히 스쿼트",ic:"🐢",ctr:"slowsq",dmg:15,rate:.25,met:5,col:"#3ee6ff",fb:"더 깊이 앉아요!",
+    tip:"하나·둘·셋 세며 천천히 내려가 허벅지가 바닥과 나란히, 힘차게 일어나요. 천천히 내려갈수록 강한 공격!"},
+  lunge:{n:"뒤로 런지",ic:"🦿",ctr:"lunge",dmg:11,rate:.33,met:5.5,col:"#b6ff3b",fb:"더 깊이 내려가요!",
+    tip:"한 발을 크게 뒤로 빼며 뒷무릎이 바닥 가까이 쏙. 앞무릎은 발끝 방향, 왼발 오른발 번갈아"},
+  thruster:{n:"스쿼트+하늘 찌르기",ic:"🙌",ctr:"thruster",dmg:14,rate:.28,met:6,col:"#8b6bff",fb:"깊이 앉았다가 쭉!",
+    tip:"주먹은 어깨에. 깊게 앉았다가, 일어나는 힘으로 두 팔을 머리 위로 쭉!"},
+  burpee:{n:"조용한 버피",ic:"🐸",ctr:"burpee",dmg:26,rate:.15,met:7,col:"#ff4fa3",fb:"손을 바닥까지 짚어요!",
+    tip:"쪼그려 손 짚기 → 한 발씩 뒤로 → 한 발씩 앞으로 → 일어나기. 점프 없이 사뿐히!"},
+  jburpee:{n:"점프 버피",ic:"💥",ctr:"burpee",dmg:21,rate:.19,met:8.5,col:"#ff4d5e",fb:"손을 바닥까지 짚어요!",jump:1,
+    tip:"손 짚고 두 발 뒤로 → 앞으로 → 일어나며 폴짝! 착지는 무릎을 굽혀 부드럽게"},
+  sqhold:{n:"스쿼트 버티기",ic:"🧱",ctr:"hold",dmg:3.8,rate:.85,met:4,col:"#ffd23d",fb:"더 깊이 앉아서 버텨요!",unit:"초",
+    tip:"깊게 앉은 자세로 꾹 버텨요. 깊이 버틴 1초마다 공격!"}};
 const WARM=[{k:"march",n:"제자리 걷기",tip:"팔을 앞뒤로 흔들며 가볍게 걸어요"},{k:"circle",n:"팔 크게 돌리기",tip:"두 팔로 큰 원을 그려요. 앞으로 15초, 뒤로 15초",half:"이제 뒤로 돌려요"},
   {k:"bend",n:"옆구리 늘리기",tip:"한 팔을 머리 위로, 반대쪽으로 천천히 기울여요. 번갈아"},{k:"half",n:"가벼운 스쿼트",tip:"반만 앉았다 일어나요. 무릎은 발끝 방향으로"},
   {k:"twist",n:"몸통 돌리기",tip:"팔을 가볍게 흔들며 상체를 좌우로 돌려요"},{k:"kneeS",n:"천천히 무릎 올리기",tip:"무릎을 올리며 반대 팔꿈치와 만나요"},
@@ -358,10 +422,6 @@ const COOL={breath:{k:"breath",n:"깊게 숨쉬기",tip:"팔을 올리며 코로
   shoulder:{k:"shoulder",n:"어깨 늘리기",tip:"한 팔을 가슴 앞으로 당겨 15초씩",half:"팔 바꿔요"},quad:{k:"quad",n:"허벅지 앞 늘리기",tip:"벽이나 의자를 잡고, 발목을 잡아 엉덩이 쪽으로 당겨요",half:"다리 바꿔요"},
   chest:{k:"chest",n:"가슴 펴기",tip:"두 손을 등 뒤로 깍지 끼고 가슴을 활짝"},calf:{k:"calf",n:"종아리 늘리기",tip:"한 발을 뒤로, 뒤꿈치는 바닥에 꾹",half:"다리 바꿔요"},
   fold:{k:"fold",n:"앞으로 숙이기",tip:"무릎을 살짝 굽히고 상체를 천천히 숙여 힘을 빼요"}};
-const COOLSEL={10:["sideS","shoulder","quad","breath"],20:["breath","sideS","shoulder","quad","calf","breath"],30:["breath","sideS","shoulder","chest","quad","calf","fold","breath"]};
-const COURSE={10:{warm:4,main:6,cool:4},20:{warm:6,main:14,cool:6},30:{warm:8,main:22,cool:8}};
-const LVL={1:{n:"살살",work:30,rest:30,k:.8},2:{n:"보통",work:40,rest:20,k:1},3:{n:"빡세게",work:45,rest:15,k:1.18}};
-const BOSSR={10:2,20:3,30:4};
 const TQ={1:.68,2:.55,3:.42},TK={1:.6,2:.47,3:.33},TS={1:.28,2:.38,3:.5},TP={1:.85,2:1,3:1.15},TJ={1:1.05,2:1.25,3:1.45};
 
 /* 몬스터: 야식·게으름 군단 */
@@ -380,16 +440,20 @@ function tone(f,d,type,vol,at,f2){if(!actx||!DB.set.snd)return;const t=actx.curr
 const SFX={hit(){tone(180,.09,"square",.1,0,90);tone(1200,.05,"triangle",.07);},big(){tone(120,.25,"sawtooth",.14,0,40);tone(900,.12,"triangle",.1,.02,1600);},
   ko(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,"triangle",.16,i*.07));},tick(){tone(880,.07,"square",.08);},go(){tone(660,.1,"square",.12);tone(990,.25,"square",.12,.1);},
   warn(){for(let i=0;i<3;i++)tone(330,.18,"sawtooth",.12,i*.25,220);},win(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.3,"triangle",.16,i*.11));},
-  bad(){tone(300,.2,"sine",.12,0,180);},step(){tone(740,.06,"triangle",.06);},dodge(){tone(500,.08,"triangle",.12,0,1200);},shallow(){tone(440,.08,"sine",.07);}};
+  bad(){tone(300,.2,"sine",.12,0,180);},step(){tone(740,.06,"triangle",.06);},dodge(){tone(500,.08,"triangle",.12,0,1200);},shallow(){tone(440,.08,"sine",.07);},
+  cwarn(){tone(1320,.06,"square",.08);tone(1320,.06,"square",.08,.12);},ok(){tone(660,.08,"triangle",.12);tone(990,.12,"triangle",.12,.07);},
+  perfect(){[784,1047,1319,1568].forEach((f,i)=>tone(f,.12,"triangle",.14,i*.05));},chit(){tone(200,.08,"square",.1,0,80);},
+  crash(){tone(140,.35,"sawtooth",.16,0,40);tone(90,.3,"square",.08,.05,50);},roar(){tone(180,.6,"sawtooth",.13,0,55);tone(120,.6,"sawtooth",.09,.05,45);},
+  hb(){tone(62,.12,"sine",.3);tone(55,.14,"sine",.25,.18);},fever(){[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,.1,"square",.07,i*.05));}};
 function say(t){if(!DB.set.voice||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=1.12;speechSynthesis.speak(u);}catch(e){}}
 function hush(){try{speechSynthesis.cancel();}catch(e){}}
-// 운동 중 비트 (120BPM)
+// 운동 중 비트: 레이드 120BPM(보스전은 낮게), 체이스 150BPM(위험·전력 질주 170)
 let beatNext=0,beatN=0;
-function beat(on,boss){if(!actx||!DB.set.snd||!on){beatNext=0;return;}const now=actx.currentTime;if(beatNext<now)beatNext=now+.05;
+function beat(on,kind){if(!actx||!DB.set.snd||!on){beatNext=0;return;}const now=actx.currentTime,run=kind==="run"||kind==="hot",sp=kind==="hot"?60/170:run?60/150:.5;if(beatNext<now)beatNext=now+.05;
   while(beatNext<now+.15){const at=beatNext-now,b=beatN%8;
-    tone(boss?70:90,.14,"sine",.16,at,40);if(b%2===1)tone(6000,.03,"square",.012,at);
-    const bass=boss?[55,55,65,49]:[55,65,73,65];tone(bass[(beatN>>1)%4]*(b%4===2?2:1),.2,"triangle",.05,at+.25);
-    beatNext+=.5;beatN++;}}
+    if(run){tone(kind==="hot"?75:90,.12,"sine",.17,at,40);tone(6000,.025,"square",.012,at+sp/2);const bass=kind==="hot"?[55,58,55,65]:[55,55,65,73];tone(bass[(beatN>>1)%4]*(b%4===2?2:1),.16,"triangle",.05,at+sp/2);}
+    else{const boss=kind==="boss";tone(boss?70:90,.14,"sine",.16,at,40);if(b%2===1)tone(6000,.03,"square",.012,at);const bass=boss?[55,55,65,49]:[55,65,73,65];tone(bass[(beatN>>1)%4]*(b%4===2?2:1),.2,"triangle",.05,at+.25);}
+    beatNext+=sp;beatN++;}}
 
 /* ───────── 카메라 + 몸 인식 ───────── */
 const vid=$("vid");
@@ -442,7 +506,7 @@ function detect(now){
 
 /* 몸 특징 + 보정값 */
 const F={vis:0,legs:0,sw:.3,shY:0,hipY:0,hipX:0,torso:.3,gL:0,gR:0,q:1,qL:1,qR:1,ank:0,noseY:0,energy:0};
-const CAL={R:1.25,cx:0,hipY:.6,ok:0};
+const CAL={R:1.25,cx:0,hipY:.6,noseY:.2,knY:.78,ok:0}; // 서 있을 때 엉덩이·코·무릎 높이 (버피·런지 기준)
 const prevP=new Float32Array(14);let prevT=0;
 function ang(a,b,c,use3){const ax=L.X[a]-L.X[b],ay=L.Y[a]-L.Y[b],az=use3?L.Z[a]-L.Z[b]:0,cx=L.X[c]-L.X[b],cy=L.Y[c]-L.Y[b],cz=use3?L.Z[c]-L.Z[b]:0;
   const d=Math.hypot(ax,ay,az)*Math.hypot(cx,cy,cz)||1;return Math.acos(clamp((ax*cx+ay*cy+az*cz)/d,-1,1))*180/Math.PI;}
@@ -456,7 +520,7 @@ function features(now){
   F.gL=Y[25]-Y[23];F.gR=Y[26]-Y[24];F.ank=F.ankOk?Math.abs(X[27]-X[28])/F.sw:Math.abs(X[25]-X[26])/F.sw*1.39; // 발목이 없으면 무릎 간격으로 어림
   const th=CAL.R*F.sw;F.qL=F.gL/th;F.qR=F.gR/th;F.q=(F.qL+F.qR)/2;
   // 서 있을 때 허벅지 길이 비율을 천천히 맞춤
-  if(F.legs){const cur=(F.gL+F.gR)/2/F.sw;if(cur>CAL.R*.92)CAL.R+=(cur-CAL.R)*(cur>CAL.R?.05:.01);if(F.q>.92)CAL.hipY+=(F.hipY-CAL.hipY)*.05;}
+  if(F.legs){const cur=(F.gL+F.gR)/2/F.sw;if(cur>CAL.R*.92)CAL.R+=(cur-CAL.R)*(cur>CAL.R?.05:.01);if(F.q>.92){CAL.hipY+=(F.hipY-CAL.hipY)*.05;CAL.noseY+=(F.noseY-CAL.noseY)*.05;CAL.knY+=((Y[25]+Y[26])/2-CAL.knY)*.05;}}
   // 움직임 양 (1초당 어깨너비 몇 배)
   const J=[0,15,16,23,24,25,26];const dt=Math.max(.016,(now-prevT)/1000);let s=0;
   if(F.vis){for(let k=0;k<J.length;k++){const i=J[k];s+=Math.hypot(X[i]-prevP[k*2],Y[i]-prevP[k*2+1]);prevP[k*2]=X[i];prevP[k*2+1]=Y[i];}
@@ -466,11 +530,11 @@ function features(now){
 }
 
 /* 횟수 세기 (대충 하면 안 셈) */
-function mkCtr(mv,cfg){return{mv,c:cfg?cfg.c:MV[mv].ctr,thr:cfg&&cfg.thr,st:1,s:[1,1],m:[9,9],min:9,z:0,g:0,jw:0,acc:0,lt:0};}
+function mkCtr(mv,cfg){return{mv,c:cfg?cfg.c:MV[mv].ctr,thr:cfg&&cfg.thr,st:1,s:[1,1],m:[9,9],min:9,z:0,g:0,jw:0,acc:0,lt:0,mx:0,bot:9,top:0,down:0,lowT:-9,held:0,dsum:0};}
 // 준비 운동 동작도 셈 (느슨한 기준)
 const WARMCTR={march:{c:"knee",thr:.74},circle:{c:"circle"},bend:{c:"bend"},half:{c:"squat",thr:.72},twist:{c:"twist"},kneeS:{c:"knee",thr:.62},roll:{c:"move"},step:{c:"side",thr:.2}};
 function stepCtr(C,lv){
-  const o={rep:0,shallow:0,bonus:0};if(!F.vis){C.g=0;return o;}
+  const o={rep:0,shallow:0,bonus:0,form:0,slow:0};if(!F.vis&&C.c!=="burpee"){C.g=0;return o;}
   const X=L.X,Y=L.Y,V=L.V;
   if(C.c==="squat"){
     if(!F.legs){C.g=0;o.legs=1;return o;}
@@ -521,6 +585,41 @@ function stepCtr(C,lv){
     C.g=clamp(F.ank/thr*(armsUp?1:.6),0,1.25);
     if(C.st!==2){if(armsUp&&F.ank>thr)C.st=2;}
     else if(armsDn&&F.ank<(F.ankOk?1:1.05)){C.st=0;o.rep=1;}
+  }else if(C.c==="slowsq"){ // 천천히 스쿼트: 깊이 + 내려간 시간 → 자세 점수, 천천히(1.6초↑)면 강공격
+    if(!F.legs){C.g=0;o.legs=1;return o;}
+    const q=F.q,thr=TQ[lv],now=tnow();C.g=clamp((1-q)/(1-thr),0,1.25);
+    if(C.st===1){if(q>.85){C.st=0;C.top=now;C.min=9;}}
+    else if(C.st===0){if(q>.85){if(C.min<.8)o.shallow=1;C.min=9;C.top=now;}else{C.min=Math.min(C.min,q);if(q<thr){C.st=2;C.down=now-C.top;C.bot=q;}}}
+    else if(C.st===2){C.bot=Math.min(C.bot,q);if(q>Math.max(.82,thr+.1)){C.st=0;C.top=now;C.min=9;o.rep=1;
+      const dep=clamp((thr-C.bot)/.2,0,1),slow=clamp((C.down-.5)/1.5,0,1);o.form=Math.round(55+25*dep+20*slow);o.slow=C.down>=1.6?1:0;}}
+  }else if(C.c==="lunge"){ // 뒤로 런지: 엉덩이가 (서 있을 때보다) 내려가고 두 다리 모양이 달라짐
+    const th=CAL.R*F.sw,dd=(F.hipY-CAL.hipY)/th,thr=[0,.3,.38,.46][lv],asym=F.legs?Math.abs(F.qL-F.qR):1;C.g=clamp(dd/thr,0,1.25);
+    if(C.st===1){if(dd<.12){C.st=0;C.mx=0;}}
+    else if(C.st===0){C.mx=Math.max(C.mx,dd);if(dd>=thr&&asym>.2)C.st=2;else if(dd<.08){if(C.mx>.18)o.shallow=1;C.mx=0;}}
+    else if(C.st===2){C.mx=Math.max(C.mx,dd);if(dd<.12){C.st=0;o.rep=1;o.form=Math.round(60+40*clamp((C.mx-thr)/.22,0,1));C.mx=0;}}
+  }else if(C.c==="thruster"){ // 스쿼트로 깊게 → 일어나며 두 팔을 머리 위로
+    if(!F.legs&&C.st!==3){C.g=0;o.legs=1;return o;}
+    const q=F.q,thr=Math.min(.75,TQ[lv]+.05),top=F.noseY-.02,wUp=Y[15]<top&&Y[16]<top,wDn=Y[15]>F.shY-.02&&Y[16]>F.shY-.02,arm=clamp((F.shY-Math.min(Y[15],Y[16]))/Math.max(.05,F.shY-top),0,1);
+    if(C.st===1){C.g=0;if(q>.85&&wDn){C.st=0;C.min=9;}}
+    else if(C.st===0){C.min=Math.min(C.min,q);C.g=clamp((1-q)/(1-thr),0,1)*.6;if(q<thr){C.st=3;C.bot=q;}else if(wUp){if(C.min<.85)o.shallow=1;C.st=2;}}
+    else if(C.st===3){C.bot=Math.min(C.bot,q);C.g=.6+.6*arm;if(q>.82&&wUp){C.st=2;o.rep=1;const lock=ang(11,13,15)>150&&ang(12,14,16)>150?1:0;o.form=Math.round(60+25*clamp((thr-C.bot)/.2,0,1)+15*lock);}}
+    else if(C.st===2){C.g=arm;if(wDn){C.st=0;C.min=9;}}
+  }else if(C.c==="burpee"){ // 버피: 코가 (서 있을 때) 엉덩이보다 아래 + 손목이 무릎 근처 → 다시 서야 1회. 바닥에서 몸을 놓쳐도 내려간 것으로
+    const now=tnow(),span=Math.max(.1,CAL.hipY-CAL.noseY),dn=F.vis?(F.noseY-CAL.noseY)/span:0;
+    const tall=F.vis&&dn<.35&&(!F.legs||F.q>.82),low=F.vis&&F.noseY>CAL.hipY,hands=F.vis&&Math.max(Y[15],Y[16])>CAL.knY-.15*(CAL.knY-CAL.hipY);
+    if(F.vis&&dn>.6)C.lowT=now;
+    C.g=F.vis?clamp(dn/1.1,0,1.2):C.st===2?1.2:C.g;
+    if(C.st===1){if(tall){C.st=0;C.mx=0;}}
+    else if(C.st===0){C.mx=Math.max(C.mx,dn);
+      if(low&&hands){C.st=2;C.bot=1;}else if(!F.vis&&now-C.lowT<1.5){C.st=2;C.bot=.9;}
+      else if(tall){if(C.mx>.45)o.shallow=1;C.mx=0;}}
+    else if(C.st===2){if(tall){C.st=0;C.mx=0;o.rep=1;C.jw=now+1.1;o.form=Math.round((C.bot===1?82:76)+(dn<.12?18:8));}}
+    if(C.jw&&now<C.jw&&F.vis&&F.hipY<CAL.hipY-.1*CAL.R*F.sw){C.jw=0;o.bonus=1;}
+  }else if(C.c==="hold"){ // 스쿼트 버티기: 깊이 버틴 1초마다 1
+    if(!F.legs){C.g=0;o.legs=1;C.lt=0;return o;}
+    const now=tnow(),dt=C.lt?clamp(now-C.lt,0,.25):0,thr=Math.min(.78,TQ[lv]+.08),q=F.q;C.lt=now;C.g=clamp((1-q)/(1-thr),0,1.25);
+    if(q<thr){C.acc+=dt;C.held=1;C.dsum+=clamp((thr-q)/.2,0,1)*dt;if(C.acc>=1){C.acc-=1;o.rep=1;o.form=Math.round(60+40*clamp(C.dsum,0,1));C.dsum=0;}}
+    else{C.acc=Math.max(0,C.acc-dt);C.dsum=0;if(C.held&&q>thr+.12){o.shallow=1;C.held=0;}}
   }
   return o;
 }
@@ -591,6 +690,25 @@ function drawFig(g,k,t,cx,gy,S,col,segP,alpha){
   }
   g.restore();
 }
+// 근력 레이드 동작 그림 (앞모습)
+(()=>{const S0=P({a:[[.25,.2],[.25,.2]]}),SD=FIG.squat.k[1],RACK=[[.3,2.75,.85],[.3,2.75,.85]],HIP=[[.55,2.4,.75],[.55,2.4,.75]];
+  FIG.slowsq={per:4.4,k:[S0,mixP(S0,SD,.35),mixP(S0,SD,.7),SD,SD]};
+  FIG.sqhold={per:3,k:[SD,P({hy:.235,st:.13,a:[[1.5,1.5,.55],[1.5,1.5,.55]],l:[[.56,.4,1],[.56,.4,1]]})]};
+  const LG=f=>P({hy:.27,st:.1,a:HIP,l:f?[[.3,.5,1],[.04,.97,1]]:[[.04,.97,1],[.3,.5,1]]});
+  FIG.lunge={per:3.2,k:[P({a:HIP}),LG(1),P({a:HIP}),LG(0)]};
+  FIG.thruster={per:3,k:[P({a:RACK}),P({hy:.22,st:.13,a:RACK,l:[[.55,.42,1],[.55,.42,1]]}),P({hy:.04,a:[[1.8,2.6,.9],[1.8,2.6,.9]]}),P({a:[[2.95,3.05],[2.95,3.05]]}),P({a:RACK})]};
+  const CR=P({hy:.3,st:.12,tf:.8,a:[[.08,.04,1],[.08,.04,1]],l:[[.6,.38,1],[.6,.38,1]]}),PL=P({hy:.62,st:.1,tf:.35,a:[[.05,.02,.65],[.05,.02,.65]],l:[[.03,.3,1],[.03,.3,1]]});
+  FIG.burpee={per:6,k:[P({}),CR,PL,P({hy:.62,st:.16,tf:.35,a:[[.05,.02,.65],[.05,.02,.65]],l:[[.15,.3,1],[.03,.3,1]]}),PL,CR,P({})]};
+  FIG.jburpee={per:5.2,k:[P({}),CR,PL,PL,CR,P({hy:-.14,a:[[2.8,2.9],[2.8,2.9]],l:[[.03,1,0],[.03,1,0]]}),P({})]};})();
+// 시범 인형이 화면 밖으로 잘리지 않게: 동작 한 바퀴의 가장 높은 곳·가장 넓은 곳을 재서 크기를 맞춤
+const FITC={};
+function figBox(k){if(FITC[k])return FITC[k];let up=.5,wx=.2;const per=FIG[k]&&FIG[k].per||8;
+  for(let i=0;i<48;i++){const q=figPts(figPose(k,i/48*per,i/48));for(const p of[q.head,q.wr[0],q.wr[1],q.el[0],q.el[1],q.sh[0],q.sh[1],q.kn[0],q.kn[1],q.an[0],q.an[1]]){up=Math.max(up,-p[1]);wx=Math.max(wx,Math.abs(p[0]));}}
+  return FITC[k]={up:up+.11,wx:wx+.07};}
+// 큰 시범 인형 (준비 운동·숨 고르기·스트레칭): 왼쪽에, 위·옆 여유를 두고
+function figBig(g,k,t,W,H,col,segP){const b=figBox(k),gy=H*.92,half=W*.22,S=Math.min(H*.52,(gy-H*.05)/b.up,half/b.wx);drawFig(g,k,t,W*.03+Math.min(half,b.wx*S),gy,S,col,segP,1);}
+// 작은 시범 인형 (운동 중): 오른쪽 아래
+function figSmall(g,k,t,W,H,col){const b=figBox(k),gy=H*.93,S=Math.min(H*.36,(gy-H*.08)/b.up,W*.12/b.wx);drawFig(g,k,t,W-b.wx*S-W*.02,gy,S,col,0,.9);}
 
 /* ───────── 몬스터 그리기 ───────── */
 function bodyPath(g,sh,s,t){
@@ -640,16 +758,22 @@ function drawMob(g,m,x,y,s,t,o){
 let showing="home";
 function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);showing=id;if(id==="home")renderHome();if(id==="records")renderRec();}
 
-/* ───────── 홈 ───────── */
+/* ───────── 처음 화면 ───────── */
 function sessDays(){const m={};for(const s of DB.sessions){m[s.d]=(m[s.d]||0)+s.sec/60;}return m;}
 function streak(){const m=sessDays(),today=dkey();let d=m[today]?today:dayAdd(today,-1),n=0;while(m[d]){n++;d=dayAdd(d,-1);}return{n,today:!!m[today]};}
 function bestStreak(){const ks=Object.keys(sessDays()).sort();let b=0,c=0,prev="";for(const k of ks){c=prev&&dayAdd(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k;}return b;}
 const TITLES=["새싹 헌터","견습 헌터","정식 헌터","베테랑 헌터","엘리트 헌터","마스터 헌터","전설의 헌터"];
 function hunter(){const tot=DB.sessions.reduce((a,s)=>a+(s.dmg||0),0),lv=Math.floor(Math.sqrt(tot/400))+1,next=Math.pow(lv,2)*400;return{lv,title:TITLES[Math.min(TITLES.length-1,Math.floor((lv-1)/3))],tot,next};}
-function planText(){const s=DB.set,C=COURSE[s.course],Lv=LVL[s.lvl];
-  return `준비 운동 <b>${C.warm/2}분</b> → 레이드 <b>${C.main}라운드</b> (${Lv.work}초 운동 · ${Lv.rest}초 숨 고르기, 마지막 ${BOSSR[s.course]}라운드는 보스전) → 마무리 스트레칭 <b>${C.cool/2}분</b><br>동작: ${SETS[s.mode].map(k=>MV[k].ic+" "+MV[k].n).join(" · ")}`;}
+const GM=()=>DB.set.game==="chase"?CHASE:RAID;
+const curSet=()=>DB.set.game==="chase"?DB.chase.set:DB.set;
+function gameTag(s){return s.game==="chase"?"🏃 체이스":s.game==="raid"?"⚔️ 레이드":"⚔️ 레이드 (예전 동작)";}
+function recLine(s){const ch=isChase(s);
+  return `<div class="it"><div><b>${esc(String(s.d||"").slice(5).replace("-","/"))}</b><br><small>${gameTag(s)} · ${s.course}분 · ${(ch?s.dmode:s.mode)==="loud"?"신나게":"조용히"}</small></div><div>${ch?`🏃 <b>${Math.round(s.dist||0)}m</b>`:`공격력 <b>${Math.round(s.dmg||0)}</b>`}${!ch&&s.form?` · 자세 ${s.form}점`:""} · 약 ${Math.round(s.kcal||0)} kcal${s.boss?'<span class="tag w">보스 격파</span>':""}${ch&&s.escaped?'<span class="tag w">탈출</span>':""}${s.part?'<span class="tag">중간에 끝냄</span>':""}</div><div><small>${fmt(s.sec||0)}</small></div></div>`;}
 function renderHome(){
-  const b=bossToday();$("hBoss").innerHTML=esc(b.n)+"<span>"+b.pr+"</span>";
+  const M=GM(),S=curSet(),info=M.homeInfo();
+  document.body.classList.toggle("g-chase",M===CHASE);
+  for(const b of document.querySelectorAll(".mode"))b.classList.toggle("on",b.dataset.g===DB.set.game);
+  $("mcChaseI").textContent=CHASE.homeInfo().tag;$("mcRaidI").textContent=RAID.homeInfo().tag;
   const st=streak();$("hStreak").textContent=st.n+"일";$("hStreakS").textContent=st.n?(st.today?"오늘도 해냈어요 ✓":"오늘 하면 "+(st.n+1)+"일째!"):"오늘 첫날을 시작해요";
   const m=sessDays(),today=dkey();let wk=0,wkK=0;for(let i=0;i<7;i++)wk+=m[dayAdd(today,-i)]||0;
   for(const s of DB.sessions)if(s.d>dayAdd(today,-7))wkK+=s.kcal||0;
@@ -658,22 +782,22 @@ function renderHome(){
   let mx=10;for(let i=0;i<7;i++)mx=Math.max(mx,m[dayAdd(today,-i)]||0);
   $("hBars").innerHTML=[6,5,4,3,2,1,0].map(i=>{const k=dayAdd(today,-i),v=m[k]||0,[y,mo,d]=k.split("-").map(Number),w=WD[new Date(y,mo-1,d).getDay()];
     return `<div class="bar${i?"":" today"}"><b>${v?Math.round(v):""}</b><i class="${v?"":"zero"}" style="height:${v?Math.max(8,v/mx*100):4}%"></i><span>${i?w:"오늘"}</span></div>`;}).join("");
-  const same=DB.sessions.filter(s=>s.course===DB.set.course&&s.mode===DB.set.mode);
-  const best=same.reduce((a,s)=>Math.max(a,s.dmg||0),0);$("hBest").textContent=best?"이 코스 최고 공격력 "+Math.round(best):"";
-  const last=same[same.length-1];
-  $("hMsg").innerHTML=!DB.sessions.length?"처음 오셨군요! 오늘은 <b>"+esc(b.n)+"</b>가 기다리고 있어요. 첫 기록이 곧 다음번 내가 이겨야 할 '유령'이 돼요 👻":
-    last?`지난번 이 코스에서 공격력 <b>${Math.round(last.dmg)}</b>${last.boss?" · 보스 격파 ✓":""}. 오늘은 그 유령 👻을 이겨 봐요!`:"이 코스는 처음이에요. 오늘 기록이 다음번의 유령 👻이 돼요!";
-  for(const sg of document.querySelectorAll(".seg"))for(const bt of sg.children)bt.classList.toggle("on",String(DB.set[sg.dataset.k])===bt.dataset.v);
+  $("hBest").textContent=info.best;$("hMsg").innerHTML=info.msg;
+  const rc=DB.sessions.slice().reverse().slice(0,6);$("hList").innerHTML=rc.map(recLine).join("");$("hCnt").textContent=rc.length?"최근 기록":"";
+  $("hSetup").innerHTML=Object.keys(M.SETUP).map(k=>{const d=M.SETUP[k];return `<div class="row"><label>${d.label}</label><div class="seg" data-k="${k}">${d.opts.map(o=>`<button data-v="${o[0]}" class="${String(S[k])===String(o[0])?"on":""}">${o[1]}<small>${o[2]}</small></button>`).join("")}</div></div>`;}).join("");
   $("kg").value=DB.kg||"";$("tSnd").classList.toggle("on",!!DB.set.snd);$("tVoice").classList.toggle("on",!!DB.set.voice);
   $("tSnd").textContent=(DB.set.snd?"🔊":"🔇")+" 효과음·비트";$("tVoice").textContent=(DB.set.voice?"🗣":"🤐")+" 음성 안내";
-  $("hPlan").innerHTML=planText();
+  $("hPlan").innerHTML=M.plan();$("goBtn").textContent=info.go;
 }
-for(const sg of document.querySelectorAll(".seg"))sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;DB.set[sg.dataset.k]=sg.dataset.k==="mode"?v:Number(v);save();renderHome();});
+$("hSetup").addEventListener("click",e=>{const b=e.target.closest("button"),sg=e.target.closest(".seg");if(!b||!sg)return;const k=sg.dataset.k,v=b.dataset.v;curSet()[k]=k==="mode"?v:Number(v);save();renderHome();});
+for(const b of document.querySelectorAll(".mode"))b.addEventListener("click",()=>{DB.set.game=b.dataset.g;save();renderHome();});
 $("kg").addEventListener("change",()=>{const v=parseFloat($("kg").value);DB.kg=v>=30&&v<=250?v:0;save();renderHome();});
 $("tSnd").onclick=()=>{DB.set.snd=DB.set.snd?0:1;save();renderHome();};
 $("tVoice").onclick=()=>{DB.set.voice=DB.set.voice?0:1;if(!DB.set.voice)hush();save();renderHome();};
 $("recBtn").onclick=()=>show("records");$("recBack").onclick=()=>show("home");
 $("goBtn").onclick=async()=>{arm();show("check");startCheck();};
+function fitCv(cv){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return null;const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);return{g,W:r.width,H:r.height,t:performance.now()/1000};}
 
 /* ───────── 기록 화면 ───────── */
 function svgBars(el,vals,labels,col){const W=600,H=190,pb=22,mx=Math.max(10,...vals);const bw=W/vals.length;
@@ -686,7 +810,7 @@ function renderRec(){
   const m=sessDays(),today=dkey(),vals=[],lab=[];for(let i=27;i>=0;i--){const k=dayAdd(today,-i);vals.push(m[k]||0);lab.push(i%7===0?k.slice(5).replace("-","/"):"");}
   svgBars($("rChart"),vals,lab,"url(#gB)");$("rChart").insertAdjacentHTML("afterbegin",'<defs><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#8b6bff"/></linearGradient></defs>');
   const ss=DB.sessions.slice().reverse().slice(0,60);
-  $("rList").innerHTML=ss.length?ss.map(s=>`<div class="it"><div><b>${s.d.slice(5).replace("-","/")}</b><br><small>${s.game==="chase"?"2편 · ":""}${s.course}분 · ${(s.game==="chase"?s.dmode:s.mode)==="loud"?"신나게":"조용히"} · ${LVL[s.lvl]?LVL[s.lvl].n:""}</small></div><div>${s.game==="chase"?`🏃 체이스 <b>${Math.round(s.dist||0)}m</b>`:`공격력 <b>${Math.round(s.dmg)}</b>`} · 약 ${Math.round(s.kcal)} kcal${s.boss?'<span class="tag w">보스 격파</span>':""}${s.game==="chase"&&s.escaped?'<span class="tag w">탈출</span>':""}${s.part?'<span class="tag">중간에 끝냄</span>':""}</div><div><small>${fmt(s.sec)}</small></div></div>`).join(""):'<p class="tips">아직 기록이 없어요. 첫 레이드를 시작해 봐요!</p>';
+  $("rList").innerHTML=ss.length?ss.map(recLine).join(""):'<p class="tips">아직 기록이 없어요. 첫 판을 시작해 봐요!</p>';
   // 몸무게
   const w=DB.weights.slice(-40),el=$("rWchart");$("rKg").value="";
   if(w.length<1){el.innerHTML='<text x="300" y="95" fill="#98a2cc" font-size="14" text-anchor="middle">몸무게를 넣으면 여기에 선으로 보여요</text>';el.setAttribute("viewBox","0 0 600 190");$("rWdiff").textContent="";}
@@ -700,7 +824,7 @@ $("rKgSave").onclick=()=>{const v=parseFloat($("rKg").value);if(!(v>=30&&v<=250)
 $("bkSave").onclick=()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="핏레이드-기록-"+dkey()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
 $("bkLoad").onclick=()=>$("bkFile").click();
 $("bkFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.sessions))throw 0;if(!confirm("보관 파일로 지금 기록을 바꿀까요? (지금 기록 "+DB.sessions.length+"개 → 파일 기록 "+o.sessions.length+"개)"))return;localStorage.setItem(KEY,JSON.stringify(o));DB=load();renderRec();}catch(x){alert("핏 레이드 보관 파일이 아닌 것 같아요.");}e.target.value="";};
-$("bkDel").onclick=()=>{if(!confirm("운동 기록 "+DB.sessions.length+"개와 몸무게 기록을 모두 지울까요? 되돌릴 수 없어요."))return;const set=DB.set;DB=JSON.parse(JSON.stringify(DEF));DB.set=set;save();renderRec();};
+$("bkDel").onclick=()=>{if(!confirm("운동 기록 "+DB.sessions.length+"개와 몸무게 기록을 모두 지울까요? 되돌릴 수 없어요."))return;const set=DB.set,ch=DB.chase;DB=JSON.parse(JSON.stringify(DEF));DB.set=set;DB.chase=ch;save();renderRec();};
 
 /* ───────── 몸 확인 화면 ───────── */
 let CK=null;
@@ -740,8 +864,8 @@ function checkTick(now){
   let msg="";
   if(!vis)msg="화면 앞에 서 주세요";else if(!c1)msg="머리가 잘려요. 한 걸음 뒤로";else if(!c2)msg="무릎이 안 보여요. 화면을 똑바로 세우거나(뒤로 젖히지 말고) 노트북을 낮게";
   else if(swf>=.42||ht>=.93)msg="너무 가까워요. 한 걸음 뒤로";else if(swf<=.05)msg="너무 멀어요. 조금 앞으로";
-  if(c1&&c2&&c3&&still){if(!CK.okT)CK.okT=now;CK.samp.push([(F.gL+F.gR)/2/F.sw,F.hipX,F.hipY]);const k=clamp((now-CK.okT)/2000,0,1);msg="좋아요! 가만히… "+Math.ceil((1-k)*2+.01)+(F.ankOk?"":" (발이 안 보여도 괜찮아요)");
-    if(k>=1){const rs=CK.samp.map(s=>s[0]).sort((a,b)=>a-b);CAL.R=rs[rs.length>>1];CAL.cx=CK.samp.reduce((a,s)=>a+s[1],0)/CK.samp.length;CAL.hipY=CK.samp.reduce((a,s)=>a+s[2],0)/CK.samp.length;CAL.ok=1;
+  if(c1&&c2&&c3&&still){if(!CK.okT)CK.okT=now;CK.samp.push([(F.gL+F.gR)/2/F.sw,F.hipX,F.hipY,F.noseY,(L.Y[25]+L.Y[26])/2]);const k=clamp((now-CK.okT)/2000,0,1);msg="좋아요! 가만히… "+Math.ceil((1-k)*2+.01)+(F.ankOk?"":" (발이 안 보여도 괜찮아요)");
+    if(k>=1){const rs=CK.samp.map(s=>s[0]).sort((a,b)=>a-b);CAL.R=rs[rs.length>>1];CAL.cx=CK.samp.reduce((a,s)=>a+s[1],0)/CK.samp.length;const av=j=>CK.samp.reduce((a,s)=>a+s[j],0)/CK.samp.length;CAL.hipY=av(2);CAL.noseY=av(3);CAL.knY=av(4);CAL.ok=1;
       $("c4").classList.add("ok");CK.done=1;$("ckMsg").textContent="준비 끝! 곧 시작해요";SFX.go();setTimeout(()=>{if(showing==="check")startGame({});},900);return;}}
   else{CK.okT=0;CK.samp=[];if(!msg)msg=still?"":"가만히 서 주세요";}
   $("c4").classList.toggle("ok",false);$("ckMsg").textContent=msg;
@@ -750,8 +874,36 @@ $("ckBack").onclick=()=>{CK=null;camStop();show("home");};
 $("ckSkip").onclick=()=>{CK=null;if(!CAL.ok){CAL.cx=AR/2;}startGame({});};
 $("ckNoCam").onclick=()=>{CK=null;camStop();startGame({noCam:1});};
 
-/* ───────── 레이드 진행 ───────── */
-let G=null,speed=1;
+/* ───────── 한 판 진행 (공통) ───────── */
+let G=null,speed=1,clockFn=null;
+// 동작 세기에 쓰는 시계: 게임 중엔 게임 시간(멈춤·배속을 따름)
+function tnow(){return clockFn?clockFn():G&&!G.over?G.el:performance.now()/1000;}
+const AC=$("arena");let AW=0,AH=0;
+function resize(){const r=AC.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);AW=r.width;AH=r.height;AC.width=Math.round(AW*dpr);AC.height=Math.round(AH*dpr);AC.getContext("2d").setTransform(dpr,0,0,dpr,0,0);}
+addEventListener("resize",()=>{if(showing==="play")resize();});
+
+/* ═════════ ⚔️ 레이드: 힘 기르는 날 (근력 · 보스 사냥) ═════════ */
+const RAID=(()=>{
+const SETS={quiet:["slowsq","lunge","thruster","burpee","sqhold"],loud:["slowsq","jburpee","lunge","jsquat","thruster","sqhold"]};
+const COOLSEL={10:["sideS","shoulder","quad","breath"],20:["breath","sideS","shoulder","quad","calf","breath"],30:["breath","sideS","shoulder","chest","quad","calf","fold","breath"]};
+const COURSE={10:{warm:4,main:6,cool:4},20:{warm:6,main:14,cool:6},30:{warm:8,main:22,cool:8}};
+const LVL={1:{n:"살살",work:30,rest:30,k:.8},2:{n:"보통",work:40,rest:20,k:1},3:{n:"빡세게",work:45,rest:15,k:1.18}};
+const BOSSR={10:2,20:3,30:4};
+const SETUP={course:{label:"코스",opts:[[10,"10분","가볍게"],[20,"20분","딱 좋게"],[30,"30분","제대로"]]},
+  mode:{label:"모드",opts:[["quiet","🤫 조용히","점프 없음 · 손 짚는 버피"],["loud","🔥 신나게","점프 버피 · 점프 스쿼트"]]},
+  lvl:{label:"세기 (운동/쉬기)",opts:[[1,"살살","30초/30초"],[2,"보통","40초/20초"],[3,"빡세게","45초/15초"]]}};
+function planText(){const s=DB.set,C=COURSE[s.course],Lv=LVL[s.lvl];
+  return `준비 운동 <b>${C.warm/2}분</b> → 레이드 <b>${C.main}라운드</b> (${Lv.work}초 운동 · ${Lv.rest}초 숨 고르기, 마지막 ${BOSSR[s.course]}라운드는 보스전) → 스트레칭 <b>${C.cool/2}분</b><br>동작: ${SETS[s.mode].map(k=>MV[k].ic+" "+MV[k].n).join(" · ")}<br>💡 횟수보다 <b>자세 점수</b>! 깊고 바르게 할수록 공격이 세져요`;}
+function homeInfo(){const s=DB.set,b=bossToday(),same=DB.sessions.filter(x=>x.game==="raid"&&x.course===s.course&&x.mode===s.mode&&!x.part),best=same.reduce((a,x)=>Math.max(a,x.dmg||0),0),last=same[same.length-1],any=DB.sessions.some(x=>x.game==="raid");
+  return{tag:"오늘의 보스 · "+b.n+" "+b.pr,best:best?"이 코스 최고 공격력 "+Math.round(best):"",go:"레이드 시작 ▶",
+    msg:!any?"근력 레이드는 처음이에요! 오늘은 <b>"+esc(b.n)+"</b>와 싸워요. 횟수보다 <b>자세</b>가 중요해요 — 깊고 천천히 할수록 공격이 세져요. 첫 기록이 다음번 '유령' 👻이 돼요":
+      last?`지난번 이 코스에서 공격력 <b>${Math.round(last.dmg)}</b>${last.form?" · 자세 "+last.form+"점":""}${last.boss?" · 보스 격파 ✓":""}. 오늘은 그 유령 👻을 이겨 봐요!`:"이 코스는 처음이에요. 오늘 기록이 다음번의 유령 👻이 돼요!"};}
+function drawCard(cv){const c=fitCv(cv);if(!c)return;const{g,W,H,t}=c;
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#06081a");bg.addColorStop(.72,"#2a0c3a");bg.addColorStop(1,"#05060f");g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const hz=H*.8,sx=W*.74;const sun=g.createLinearGradient(0,hz-H*.5,0,hz);sun.addColorStop(0,"#ffd23d");sun.addColorStop(1,"#ff4fa3");g.globalAlpha=.7;g.fillStyle=sun;g.beginPath();g.arc(sx,hz,H*.42,Math.PI,0);g.fill();
+  g.strokeStyle="#ff4fa3";g.globalAlpha=.35;g.lineWidth=1.2;for(let i=-12;i<=12;i++){g.beginPath();g.moveTo(sx+i*W*.02,hz);g.lineTo(sx+i*W*.14,H);g.stroke();}g.globalAlpha=1;
+  drawMob(g,{sp:bossToday(),seed:1,boss:1},W*.82,H*.5,H*.2,t,{angry:1,look:-1});
+  const k="thruster",b=figBox(k),S=Math.min(H*.4,H*.84/b.up);drawFig(g,k,t,W*.58,H*.93,S,"#ff8ac4",0,1);}
 function buildTL(course,mode,lvl){
   const C=COURSE[course],Lv=LVL[lvl],tl=[];
   tl.push({ty:"ready",dur:6});
@@ -765,14 +917,14 @@ function buildTL(course,mode,lvl){
   return tl;
 }
 function expRate(mv,G){return MV[mv].rate*LVL[G.lvl].k*clamp(DB.rates[mv]||1,.6,1.6);}
-function startGame(o){
+function start(o){
   const s=DB.set,tl=buildTL(s.course,s.mode,s.lvl);
-  const prev=DB.sessions.filter(x=>x.course===s.course&&x.mode===s.mode&&!x.part);
+  const prev=DB.sessions.filter(x=>x.game==="raid"&&x.course===s.course&&x.mode===s.mode&&!x.part);
   const ghost=prev.length?prev[prev.length-1]:null,best=prev.reduce((a,x)=>!a||x.dmg>a.dmg?x:a,null);
   G={tl,si:-1,t:0,T:tl[tl.length-1].t0+tl[tl.length-1].dur,el:0,course:s.course,mode:s.mode,lvl:s.lvl,noCam:!!o.noCam,paused:0,
     kcal:0,dmg:0,reps:{},work:{},ko:0,combo:0,lastRep:0,maxCombo:0,mob:null,boss:null,bossSp:bossToday(),bossDone:0,bossT:0,dodges:0,dodgeOk:0,
     curve:[],ghost,best,mainT0:tl.find(x=>x.ty==="rest").t0,ctr:null,auto:0,fx:[],nums:[],orbs:[],banner:null,shake:0,expSum:0,actSum:0,lead:0,
-    heat:0,atk:null,timers:[],nextAtk:0,offT:0,started:performance.now()};
+    heat:0,atk:null,timers:[],nextAtk:0,offT:0,started:performance.now(),game:"raid",formSum:0,formN:0,perfN:0,lastForm:0};
   for(const k in MV){G.reps[k]=0;G.work[k]=0;}
   show("play");resize();enterSeg(0);keepAwake(1);
 }
@@ -784,8 +936,8 @@ function enterSeg(i){
   const nR=COURSE[G.course].main;$("pRnd").textContent=s.ty==="work"||s.ty==="rest"?"라운드 "+(s.round+1)+" / "+nR:s.ty==="warm"?"몸 데우기":s.ty==="cool"?"스트레칭":"";
   $("mFb").textContent="";$("mFb").className="fb";
   if(s.ty==="work"){
-    G.ctr=mkCtr(s.mv);G.combo=0;G.auto=0;G.rStart=G.reps[s.mv];
-    const m=MV[s.mv];$("mIc").textContent=m.ic;$("mNm").textContent=m.n;$("mTip").textContent=m.tip;$("mUnit").textContent="회";
+    G.ctr=mkCtr(s.mv);G.combo=0;G.auto=0;G.rStart=G.reps[s.mv];G.lastForm=0;
+    const m=MV[s.mv];$("mIc").textContent=m.ic;$("mNm").textContent=m.n;$("mTip").textContent=m.tip;$("mUnit").textContent=m.unit||"회";
     if(s.boss){if(!G.boss)spawnBoss();G.mob=G.boss;G.nextAtk=G.el+6+Math.random()*3;}
     else spawnMob(s);
     SFX.go();say(m.n+"! 시작!");
@@ -822,15 +974,17 @@ function spawnBoss(){
   const perf=G.expSum>0?clamp(G.actSum/G.expSum,.7,1.3):1,tot=Math.max(150,e*perf*.97);
   G.boss={sp:G.bossSp,hp:tot*.68,max:tot*.68,p2hp:tot*.24,shown:tot*.68,seed:1,hit:0,dead:0,boss:1,p2:0,born:G.el};
 }
-function rep(n,bonus){
-  const s=seg();if(!s||s.ty!=="work")return;const mv=s.mv,m=MV[mv];
+function rep(n,bonus,form){
+  const s=seg();if(!s||s.ty!=="work")return;const mv=s.mv,m=MV[mv];form=form||75;  // 자세 점수가 없는 동작(점프 스쿼트 등)은 75점으로
   for(let k=0;k<n;k++){
-    G.reps[mv]++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.lastRep=G.el;
-    let d=m.dmg*(1+Math.min(G.combo,20)*.01);if(bonus)d+=m.dmg*.5;
-    hitMob(d,m.col,bonus?"점프 보너스!":"");
+    G.reps[mv]++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.lastRep=G.el;G.formSum+=form;G.formN++;if(form>=90)G.perfN++;
+    let d=m.dmg*(1+Math.min(G.combo,20)*.01)*(.55+.55*form/100);if(form>=90)d*=1.15;if(bonus)d+=m.dmg*.6;
+    hitMob(d,form>=90?"#ffd23d":m.col,bonus?"천천히 강공격!":form>=90?"완벽!":"");
   }
-  const sh=G.reps[mv]-G.rStart;if(sh>0&&sh%10===0){say(sh+"개!");}
-  $("mFb").className="fb";$("mFb").textContent=bonus?"점프 보너스! 🚀":G.combo>=5?pick(["좋아요!","멋져요!","그거예요!","완벽!","계속!"]):"좋아요!";
+  G.lastForm=form;
+  const sh=G.reps[mv]-G.rStart;if(sh>0&&sh%10===0){say(sh+(m.unit||"개")+"!");}
+  $("mFb").className="fb"+(form<70?" bad":"");
+  $("mFb").textContent=bonus?"천천히 강공격! 🐢💥":form>=90?pick(["완벽! ✨","교과서 자세! ✨","최고 자세! ✨"]):form>=75?pick(["좋아요!","멋져요!","그거예요!"]):m.fb;
 }
 function hitMob(d,col,label){
   G.dmg+=d;const M=G.mob;
@@ -855,7 +1009,7 @@ function bossAttack(){const s=seg();if(!s||s.ty!=="work"||!s.boss||!G.mob||G.mob
   if(G.atk){ if(G.el>=G.atk.end){const ok=G.atk.ok;G.dodges++;if(ok){G.dodgeOk++;SFX.dodge();G.banner={t:"회피 성공!",s:"반격 +"+Math.round(G.atk.bonus),life:1.3,col:"#3ee6ff"};hitMob(G.atk.bonus,"#3ee6ff","");}
         else{SFX.bad();G.shake=.8;G.combo=0;const M=G.mob;if(M&&!M.dead){M.hp=Math.min(M.max,M.hp+M.max*.03);}G.banner={t:"아야!",s:"보스 체력 회복 · 콤보 끊김",life:1.3,col:"#ff9a3d"};}
         G.atk=null;G.nextAtk=G.el+8+Math.random()*5;}
-    else if(G.noCam||(F.legs&&F.q<.74))G.atk.ok=1;return;}
+    else if(G.noCam||(F.legs&&F.q<.74)||(F.vis&&F.noseY>CAL.noseY+.45*(CAL.hipY-CAL.noseY))||(G.ctr&&G.ctr.c==="burpee"&&!F.vis))G.atk.ok=1;return;}
   if(G.el>=G.nextAtk&&G.t<s.dur-3){G.atk={start:G.el,end:G.el+2.2,ok:0,bonus:G.mob.max*.06};SFX.warn();say("앉아서 피해요!");}
 }
 
@@ -870,8 +1024,8 @@ function tick(dt,now){
   G.kcal+=met*kgNow()*dt/3600;
   // 동작 세기
   if(s.ty==="work"){
-    if(G.noCam){G.auto+=dt*expRate(s.mv,G);while(G.auto>=1){G.auto--;rep(1);}G.ctr.g=.5+.5*Math.sin(G.el*6);}
-    else{const o=stepCtr(G.ctr,G.lvl);if(o.rep)rep(o.rep,0);if(o.bonus){hitMob(MV[s.mv].dmg*.6,"#ffd23d","점프 보너스!");$("mFb").className="fb";$("mFb").textContent="점프 보너스! 🚀";}
+    if(G.noCam){G.auto+=dt*expRate(s.mv,G);while(G.auto>=1){G.auto--;rep(1,0,80);}G.ctr.g=.5+.5*Math.sin(G.el*6);}
+    else{const o=stepCtr(G.ctr,G.lvl);if(o.rep)rep(o.rep,o.slow,o.form);if(o.bonus){hitMob(MV[s.mv].dmg*.6,"#ffd23d","점프 보너스!");$("mFb").className="fb";$("mFb").textContent="점프 보너스! 🚀";}
       if(o.shallow){$("mFb").className="fb bad";$("mFb").textContent=MV[s.mv].fb+" 🙅";SFX.shallow();}
       if(o.legs&&!G.legWarn){G.legWarn=G.el;}}
     if(G.el-G.lastRep>Math.max(3,2.4/MV[s.mv].rate)&&G.combo){G.combo=0;}
@@ -900,11 +1054,6 @@ function tick(dt,now){
   }
 }
 function ghostAt(el){const g=G.ghost&&G.ghost.curve;if(!g||!g.length)return null;const x=(el-G.mainT0)/5;if(x<=0)return 0;const i=Math.floor(x);if(i>=g.length-1)return g[g.length-1];return lerp(g[i],g[i+1],x-i);}
-
-/* ───────── 그리기 ───────── */
-const AC=$("arena");let AW=0,AH=0;
-function resize(){const r=AC.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);AW=r.width;AH=r.height;AC.width=Math.round(AW*dpr);AC.height=Math.round(AH*dpr);AC.getContext("2d").setTransform(dpr,0,0,dpr,0,0);}
-addEventListener("resize",()=>{if(showing==="play")resize();});
 function drawArena(now,dt){
   const g=AC.getContext("2d"),W=AW,H=AH,s=seg(),t=now/1000;if(!W||!s)return;
   g.save();if(G.shake>0){g.translate((Math.random()-.5)*G.shake*14,(Math.random()-.5)*G.shake*14);}
@@ -941,12 +1090,12 @@ function drawArena(now,dt){
       }}
     if(s.ty==="work"&&G.bossDone&&s.boss){g.font="900 26px 'Black Han Sans',sans-serif";g.fillStyle="#ffd23d";g.textAlign="left";g.textBaseline="top";g.fillText("🎁 보너스 타임! 공격력이 그대로 쌓여요",W*.05,22);}
     // 시범 인형 (작게)
-    if(s.ty==="work"){drawFig(g,s.mv,t,W*.86,H*.93,H*.36,MV[s.mv].col,0,.9);}
+    if(s.ty==="work"){figSmall(g,s.mv,t,W,H,MV[s.mv].col);}
   }
   if(s.ty==="rest"&&!(M&&(M.boss))||s.ty==="warm"||s.ty==="cool"||s.ty==="ready"){
     const k=s.ty==="rest"?s.next:s.ty==="ready"?"breath":s.w.k,col=s.ty==="rest"?MV[s.next].col:s.ty==="warm"?"#ff9a3d":"#3dffb0";
-    drawFig(g,k,t,W*.3,H*.9,H*.72,col,G.t/s.dur,1);}
-  else if(s.ty==="rest"&&M&&M.boss){drawFig(g,s.next,t,W*.86,H*.93,H*.36,MV[s.next].col,0,.9);}
+    figBig(g,k,t,W,H,col,G.t/s.dur);}
+  else if(s.ty==="rest"&&M&&M.boss){figSmall(g,s.next,t,W,H,MV[s.next].col);}
   // 보스 공격 경고
   if(G.atk){const k=clamp((G.el-G.atk.start)/(G.atk.end-G.atk.start),0,1);g.fillStyle="rgba(255,30,60,"+(.18+.12*Math.sin(t*20))+")";g.fillRect(0,0,W,H);
     g.font="900 "+Math.round(H*.13)+"px 'Black Han Sans',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle=G.atk.ok?"#3ee6ff":"#fff";g.shadowColor="#ff2040";g.shadowBlur=30;
@@ -983,11 +1132,11 @@ function hud(now){
   $("pKcal").textContent=Math.round(G.kcal);$("pLeft").textContent=fmt(G.T-(s.t0+G.t));
   if(s.ty==="warm"&&G.ctr){$("mReps").textContent=G.segReps;$("mUnit").textContent="회";$("mCombo").textContent="";$("aBig").textContent=G.segReps?G.segReps+"회":"";
     const gq=G.ctr.g;$("mGauge").firstElementChild.style.width=clamp(gq/1.2,0,1)*100+"%";$("mGauge").classList.toggle("full",gq>=1);$("mGauge").style.visibility="visible";}
-  else if(s.ty==="work"){$("mReps").textContent=G.reps[s.mv]-G.rStart;$("mCombo").textContent=G.combo>=3?"🔥 "+G.combo+" 콤보":"";
+  else if(s.ty==="work"){$("mReps").textContent=G.reps[s.mv]-G.rStart;$("mCombo").textContent=(G.lastForm?"자세 "+G.lastForm+"점":"")+(G.combo>=3?" · 🔥"+G.combo:"");
     const gq=G.ctr?G.ctr.g:0;$("mGauge").firstElementChild.style.width=clamp(gq/1.2,0,1)*100+"%";$("mGauge").classList.toggle("full",gq>=1);$("mGauge").style.visibility="visible";}
   else{$("mGauge").style.visibility="hidden";if(s.ty==="rest"||s.ty==="ready")$("aBig").textContent=Math.ceil(left);else $("aBig").textContent="";}
-  const cw=$("camWarn");const legsMissing=s.ty==="work"&&G.ctr&&["squat","knee","jack"].includes(G.ctr.c)&&F.vis&&!F.legs;
-  cw.style.display=!G.noCam&&(G.offT>1.5||legsMissing)?"block":"none";cw.textContent=legsMissing?"무릎까지 보여야 세요 · 화면을 똑바로 세우거나 반 걸음 뒤로":"몸이 안 보여요 · 화면 안으로!";
+  const cw=$("camWarn");const legsMissing=s.ty==="work"&&G.ctr&&["squat","knee","jack","slowsq","thruster","hold"].includes(G.ctr.c)&&F.vis&&!F.legs;
+  cw.style.display=!G.noCam&&(G.offT>(G.ctr&&G.ctr.c==="burpee"?5:1.5)||legsMissing)?"block":"none";cw.textContent=legsMissing?"무릎까지 보여야 세요 · 화면을 똑바로 세우거나 반 걸음 뒤로":"몸이 안 보여요 · 화면 안으로!";
   // 유령 경주
   const inMain=G.el>=G.mainT0&&(s.ty==="rest"||s.ty==="work"),gh=ghostAt(G.el);
   $("race").style.opacity=inMain||s.ty==="cool"?1:.45;
@@ -1000,20 +1149,19 @@ function hud(now){
   else{$("trGh").style.display="none";$("raceLb").textContent="오늘의 나";$("raceDiff").className="diff up";$("raceDiff").textContent=inMain?"첫 기록 만드는 중":"";}
   $("trMe").innerHTML="🔥<small>나 "+Math.round(G.dmg)+"</small>";
 }
-
 /* ───────── 끝 + 시상대 ───────── */
 function finish(part){
   if(!G||G.over)return;G.over=1;keepAwake(0);hush();beat(0);
   const mainSec=Math.max(0,G.el-G.mainT0),sec=Math.round(G.el);
   if(part&&sec<60){G=null;camStop();show("home");return;}
   while(G.curve.length&&G.curve.length<Math.floor(mainSec/5))G.curve.push(Math.round(G.dmg));
-  const rec={bossN:G.bossSp.n,t:Date.now(),d:dkey(),course:G.course,mode:G.mode,lvl:G.lvl,sec,kcal:Math.round(G.kcal*10)/10,dmg:Math.round(G.dmg),reps:{},ko:G.ko,boss:G.bossDone,bossT:G.bossDone?Math.round(G.bossT):0,curve:G.curve,maxCombo:G.maxCombo,dodge:G.dodgeOk+"/"+G.dodges,noCam:G.noCam?1:0};
+  const rec={game:"raid",form:G.formN?Math.round(G.formSum/G.formN):0,perf:G.perfN,bossN:G.bossSp.n,t:Date.now(),d:dkey(),course:G.course,mode:G.mode,lvl:G.lvl,sec,kcal:Math.round(G.kcal*10)/10,dmg:Math.round(G.dmg),reps:{},ko:G.ko,boss:G.bossDone,bossT:G.bossDone?Math.round(G.bossT):0,curve:G.curve,maxCombo:G.maxCombo,dodge:G.dodgeOk+"/"+G.dodges,noCam:G.noCam?1:0};
   if(part)rec.part=1;
   for(const k in G.reps)if(G.reps[k])rec.reps[k]=G.reps[k];
   // 동작별 내 속도 배우기 (다음 몬스터 체력에 반영)
   if(!G.noCam)for(const k in G.work){if(G.work[k]>=20){const ratio=(G.reps[k]/G.work[k])/(MV[k].rate*LVL[G.lvl].k);DB.rates[k]=clamp(lerp(DB.rates[k]||1,ratio,.3),.6,1.6);}}
   const prevStreak=streak().n;
-  DB.sessions.push(rec);if(DB.sessions.length>800)DB.sessions.splice(0,DB.sessions.length-800);save();
+  addSession(rec);
   const R={rec,ghost:G.ghost,best:G.best,prevStreak};G=null;camStop();renderResult(R);
 }
 function renderResult(R){
@@ -1021,7 +1169,7 @@ function renderResult(R){
   const ents=[{who:"🔥",n:"오늘의 나",v:r.dmg,me:1}];
   if(gh)ents.push({who:"👻",n:"지난번의 나",v:gh.dmg,d:gh.d});
   if(best&&best!==gh)ents.push({who:"👑",n:"최고 기록의 나",v:best.dmg,d:best.d});
-  else if(gh){const same=DB.sessions.filter(x=>x.course===r.course&&x.mode===r.mode&&!x.part&&x!==r&&x!==gh);const p=same[same.length-1];if(p)ents.push({who:"🕰",n:"그 전의 나",v:p.dmg,d:p.d});}
+  else if(gh){const same=DB.sessions.filter(x=>x.game==="raid"&&x.course===r.course&&x.mode===r.mode&&!x.part&&x.t!==r.t&&x.t!==gh.t);const p=same[same.length-1];if(p)ents.push({who:"🕰",n:"그 전의 나",v:p.dmg,d:p.d});}
   ents.sort((a,b)=>b.v-a.v||(b.me?1:-1));
   const order=ents.length===3?[1,0,2]:ents.length===2?[1,0]:[0],pc=["p1","p2","p3"];
   $("podium").innerHTML=order.map(i=>{const e=ents[i];if(!e)return"";return `<div class="pd ${pc[i]}${e.me?" me":""}"><div class="who">${e.who}</div><div class="nm">${e.n}${e.d?"<br><small>"+e.d.slice(5).replace("-","/")+"</small>":""}</div><div class="sc">${e.v}</div><div class="blk">${i+1}</div></div>`;}).join("");
@@ -1030,16 +1178,482 @@ function renderResult(R){
   $("rsH").textContent=!gh&&!best?"첫 레이드 완료!":newBest?"신기록! 최고의 나 👑":beatGhost?"지난번의 나를 이겼다!":r.boss?"보스 격파!":"오늘도 해냈어요!";
   $("rsP").textContent=(r.boss?r.bossN+" 격파 · ":"보스는 도망쳤지만 · ")+(rank===1?"시상대 맨 위는 오늘의 나!":"다음엔 오늘의 내가 유령이 되어 기다려요 👻");
   $("rsTime").textContent=fmt(r.sec);$("rsKcal").textContent="약 "+Math.round(r.kcal);$("rsKcalS").textContent=DB.kg>=30?"몸무게 "+DB.kg+"kg 기준":"몸무게를 넣으면 더 맞아요 (지금은 60kg 기준)";
-  $("rsDmg").textContent=r.dmg;$("rsDmgS").innerHTML=gh?(r.dmg>=gh.dmg?`<span class="up">지난번보다 +${r.dmg-gh.dmg}</span>`:`<span class="dn">지난번보다 ${r.dmg-gh.dmg}</span>`):"다음번의 기준이 돼요";
+  $("rsK3").textContent="총 공격력";$("rsHuntH").textContent="오늘의 사냥";$("rsDmg").textContent=r.dmg;$("rsDmgS").innerHTML=gh?(r.dmg>=gh.dmg?`<span class="up">지난번보다 +${r.dmg-gh.dmg}</span>`:`<span class="dn">지난번보다 ${r.dmg-gh.dmg}</span>`):"다음번의 기준이 돼요";
   const st=streak();$("rsStreak").textContent=st.n+"일";$("rsStreakS").textContent=st.n>R.prevStreak?"연속 기록 늘었어요 🔥":"오늘 기록 추가 ✓";
   const ln=(a,b)=>`<div class="ln"><span>${a}</span><span>${b}</span></div>`;
   const cmpN=(v,p)=>p==null?"":v>p?` <span class="up">▲ ${v-p}</span>`:v<p?` <span class="dn">▼ ${p-v}</span>`:" <small>같음</small>";
-  const mk=Object.keys(MV).filter(k=>r.reps[k]||(gh&&gh.reps&&gh.reps[k]));$("rsMoves").innerHTML=mk.length?mk.map(k=>ln(MV[k].ic+" "+MV[k].n,"<b>"+(r.reps[k]||0)+"</b>회"+cmpN(r.reps[k]||0,gh&&gh.reps?gh.reps[k]||0:null))).join(""):ln("세어진 동작이 없어요","");
+  const mk=Object.keys(MV).filter(k=>r.reps[k]||(gh&&gh.reps&&gh.reps[k]));$("rsMoves").innerHTML=mk.length?mk.map(k=>ln(MV[k].ic+" "+MV[k].n,"<b>"+(r.reps[k]||0)+"</b>"+(MV[k].unit||"회")+cmpN(r.reps[k]||0,gh&&gh.reps?gh.reps[k]||0:null))).join(""):ln("세어진 동작이 없어요","");
   $("rsHunt").innerHTML=ln("👾 쓰러뜨린 몬스터","<b>"+r.ko+"</b>마리"+cmpN(r.ko,gh?gh.ko:null))+
     ln("👑 "+r.bossN,r.boss?"<b class='up'>격파</b> ("+fmt(r.bossT)+")"+(gh&&gh.boss&&gh.bossT?(r.bossT<gh.bossT?` <span class="up">${fmt(gh.bossT-r.bossT)} 빨라요</span>`:` <small>지난번 ${fmt(gh.bossT)}</small>`):""):"<span class='dn'>도망침</span>")+
-    ln("🛡 보스 공격 피하기",r.dodge)+ln("🔥 최고 콤보","<b>"+r.maxCombo+"</b>")+(r.noCam?ln("📷 캠 없이 타이머로 함","횟수는 자동"):"");
+    ln("🎯 평균 자세 점수","<b>"+(r.form||0)+"</b>점"+cmpN(r.form||0,gh&&gh.form!=null?gh.form:null))+ln("✨ 완벽한 반복 (90점 이상)","<b>"+(r.perf||0)+"</b>번"+cmpN(r.perf||0,gh&&gh.perf!=null?gh.perf:null))+ln("🛡 보스 공격 피하기 · 🔥 최고 콤보",r.dodge+" · <b>"+r.maxCombo+"</b>")+(r.noCam?ln("📷 캠 없이 타이머로 함","횟수는 자동"):"");
   if(rank===1||r.boss){confetti();SFX.win();say($("rsH").textContent);}
 }
+return{start,tick,draw:drawArena,hud,finish,enterSeg,SETUP,plan:planText,homeInfo,drawCard,
+  beatKind:()=>{const s=seg();return s&&s.ty==="work"?(s.boss?"boss":"raid"):null;},
+  camCol:()=>{const s=seg();return s&&s.ty==="work"?MV[s.mv].col:"#3ee6ff";}};
+})();
+
+/* ═════════ 🏃 체이스: 땀 빼는 날 (괴물에게서 달아나기) ═════════ */
+const CHASE=(()=>{
+const RUNR={quiet:{1:1.5,2:1.9,3:2.3},loud:{1:1.8,2:2.2,3:2.6}}; // 예상 걸음/초 (괴물 속도 기준)
+const STRIDE=1.2;
+const COURSE={5:{warm:2,legs:3,cool:2},10:{warm:3,legs:7,cool:3},15:{warm:4,legs:11,cool:4}};
+const LVL={1:{n:"살살",run:40,rest:20},2:{n:"보통",run:45,rest:15},3:{n:"빡세게",run:50,rest:10}};
+const WARMSEL={5:["march","kneeS"],10:["march","circle","kneeS"],15:["march","circle","half","kneeS"]};
+const COOLSEL={5:["quad","breath"],10:["sideS","quad","breath"],15:["sideS","quad","calf","breath"]};
+const WK=k=>WARM.find(w=>w.k===k);
+const OBS={
+  duck:{n:"낮은 차단봉",ic:"⬇️",say:"숙여!",act:"숙여! 스쿼트",mv:"squat",need:()=>1,pt:()=>1.4,win:()=>3.6},
+  box:{n:"상자 더미",ic:"📦",say:"부숴!",act:"부숴! 펀치",mv:"punch",need:l=>[0,5,6,8][l],pt:n=>.9+n*.42,win:n=>2.4+n*.6},
+  squeeze:{n:"좁은 틈",ic:"↔️",say:"옆으로!",act:"옆으로! 사이드 스텝",mv:"side",need:()=>2,pt:()=>2.6,win:()=>5},
+  bars:{n:"구름다리",ic:"🙌",say:"위로!",act:"위로! 하늘 찌르기",mv:"press",need:()=>2,pt:()=>3.2,win:()=>5.5},
+  pit:{n:"구덩이",ic:"🕳️",say:"뛰어!",act:"뛰어! 점프 스쿼트",mv:"jsquat",need:()=>1,pt:()=>1.6,win:()=>4},
+  hurdle:{n:"울타리",ic:"⭐",say:"넘어!",act:"넘어! 팔벌려 뛰기",mv:"jack",need:()=>2,pt:()=>2.8,win:()=>5},
+  gate:{n:"잠긴 철문",ic:"🚪",say:"문이 잠겼다! 펀치 연타!",act:"철문을 부숴! 펀치 연타",mv:"punch",need:l=>[0,12,16,20][l],pt:n=>1+n*.36,win:()=>9.5}};
+const POOL={quiet:["duck","box","squeeze","bars","duck","box"],loud:["duck","box","squeeze","bars","pit","hurdle","pit"]};
+const LOCS=[{n:"밤의 골목",sky:["#05060f","#1b0f2e"],glow:"#ff4fa3",b1:"#120c24",b2:"#1d1338",win:"rgba(255,210,120,.55)",gr:"#0d0a18"},
+  {n:"네온 시장",sky:["#04070f","#0b2433"],glow:"#39e0ff",b1:"#0a1624",b2:"#0f2234",win:"rgba(120,240,255,.5)",gr:"#08121b"},
+  {n:"지하철 역",sky:["#07070a","#2a1a0a"],glow:"#ffb02e",b1:"#1a1208",b2:"#261a0c",win:"rgba(255,180,80,.45)",gr:"#120c06"},
+  {n:"옥상 위",sky:["#0a0614","#3a1030"],glow:"#ff3b4f",b1:"#1a0a1c",b2:"#28102a",win:"rgba(255,140,170,.5)",gr:"#150914"},
+  {n:"공원 숲길",sky:["#030a08","#0d2a1e"],glow:"#c6ff3d",b1:"#08180f",b2:"#0e2416",win:"rgba(200,255,140,.4)",gr:"#07120b"},
+  {n:"항구 다리",sky:["#040612","#141c48"],glow:"#9b7bff",b1:"#0c1030",b2:"#141a44",win:"rgba(170,160,255,.5)",gr:"#0a0c22"}];
+const EXIT={n:"탈출구",sky:["#08040a","#3a0a12"],glow:"#ff3b4f",b1:"#1c070c",b2:"#2a0a12",win:"rgba(255,120,120,.5)",gr:"#14060a"};
+const CHASERS=[{n:"치킨 대왕",c:["#ffb36b","#a3410f"],sh:"blob",pr:"🍗",horn:1},{n:"월요병 좀비",c:["#b6ff7a","#2f7a2a"],sh:"ghost",pr:"💼"},
+  {n:"소파 늪 괴물",c:["#c49bff","#4b1f9a"],sh:"box",pr:"🛋️",horn:1},{n:"알람시계 거인",c:["#ffd27a","#c0561a"],sh:"blob",pr:"⏰",ear:1},
+  {n:"택배 상자 괴물",c:["#e8c08a","#8a5a2a"],sh:"box",pr:"📦",ear:1}];
+const chaserToday=()=>CHASERS[dayNo()%CHASERS.length];
+const SETUP={course:{label:"코스 (짧고 굵게)",opts:[[5,"5분","번개처럼"],[10,"10분","딱 좋게"],[15,"15분","끝장 추격"]]},
+  mode:{label:"모드",opts:[["quiet","🤫 조용히","점프 없음 · 빠른 무릎 올리기"],["loud","🔥 신나게","제자리 뛰기 · 점프 장애물"]]},
+  lvl:{label:"세기 (달리기/숨기)",opts:[[1,"살살","40초/20초"],[2,"보통","45초/15초"],[3,"빡세게","50초/10초"]]}};
+function planText(){const s=DB.chase.set,C=COURSE[s.course],Lv=LVL[s.lvl],ob=s.mode==="loud"?"⬇️숙이기 · 📦펀치 · ↔️사이드 · 🙌하늘 찌르기 · 🕳️점프 스쿼트 · ⭐팔벌려 뛰기":"⬇️숙이기=스쿼트 · 📦상자=펀치 · ↔️좁은 틈=사이드 스텝 · 🙌구름다리=하늘 찌르기";
+  return `준비 운동 <b>${C.warm/2}분</b> → 추격전 <b>${C.legs}구간</b> (${Lv.run}초 달리기 · ${Lv.rest}초 숨기, 마지막은 <b>최종 탈출</b>) → 스트레칭 <b>${C.cool/2}분</b><br>${s.mode==="loud"?"🏃 제자리 뛰기":"🏃 빠른 무릎 올리기"}로 달아나고, 장애물이 나오면: ${ob}`;}
+function homeInfo(){const S=DB.chase.set,mon=chaserToday(),mine=DB.sessions.filter(isChase),same=mine.filter(x=>x.course===S.course&&x.dmode===S.mode&&!x.part),best=same.reduce((a,x)=>Math.max(a,x.dist||0),0),last=same[same.length-1];
+  return{tag:"오늘 쫓아오는 괴물 · "+mon.n+" "+mon.pr,best:best?"이 코스 최고 거리 "+best+"m":"",go:"도망치기 시작 ▶",
+    msg:!mine.length?"처음이군요! 오늘은 <b>"+esc(mon.n)+"</b>가 쫓아와요. 빠르게 달아나고, 장애물은 그 동작으로 지나가요. 오늘 기록이 다음번에 같이 달릴 '유령' 👻이 돼요":
+      last?`지난번 이 코스에서 <b>${last.dist}m</b> 달아났어요${last.escaped?" · 탈출 성공 ✓":""}. 오늘은 그 유령 👻보다 멀리!`:"이 코스는 처음이에요. 오늘 기록이 다음번의 유령 👻이 돼요!"};}
+function buildTL(course,mode,lvl){
+  const C=COURSE[course],Lv=LVL[lvl],tl=[];
+  tl.push({ty:"ready",dur:6});
+  for(const k of WARMSEL[course])tl.push({ty:"warm",w:WK(k),dur:30});
+  for(let r=0;r<C.legs;r++){const fin=r===C.legs-1;
+    tl.push({ty:"rest",dur:r===0?12:Lv.rest,leg:r,fin,first:r===0});
+    tl.push({ty:"work",dur:Lv.run,leg:r,fin,loc:fin?EXIT:LOCS[(r+dayNo())%LOCS.length]});}
+  for(const k of COOLSEL[course])tl.push({ty:"cool",w:COOL[k],dur:30});
+  let t=0;for(const s of tl){s.t0=t;t+=s.dur;}
+  return tl;
+}
+function start(o){
+  const s=DB.chase.set,tl=buildTL(s.course,s.mode,s.lvl);
+  const prev=DB.sessions.filter(x=>isChase(x)&&x.course===s.course&&x.dmode===s.mode&&!x.part);
+  const ghost=prev.length?prev[prev.length-1]:null,best=prev.reduce((a,x)=>!a||x.dist>a.dist?x:a,null);
+  G={tl,si:-1,t:0,T:tl[tl.length-1].t0+tl[tl.length-1].dur,el:0,course:s.course,mode:s.mode,lvl:s.lvl,noCam:!!o.noCam,paused:0,kg:kgNow(),
+    kcal:0,dist:0,gap:30,rate:0,v:0,steps:[],reps:{},work:0,runTime:0,curve:[],ghost,best,mainT0:tl.find(x=>x.ty==="rest").t0,
+    exp:RUNR[s.mode][s.lvl]*clamp(DB.chase.rates[s.mode]||1,.7,1.4),mSpeed:0,nLegs:COURSE[s.course].legs,
+    obs:null,nextObs:0,obsN:0,obsOk:0,perfect:0,pStreak:0,bestPS:0,crash:0,caught:0,lastCaught:-9,fever:0,feverN:0,stun:0,maxRate:0,
+    runCtr:null,runDirty:0,auto:0,legSteps:0,gateDone:0,sprint:0,sprintCaught:0,escaped:0,lastObsK:"",
+    fx:[],texts:[],banner:null,shake:0,timers:[],heat:0,offT:0,hbT:0,phase:0,met:3,loc:LOCS[dayNo()%LOCS.length],
+    mon:{sp:chaserToday(),seed:1.3,boss:0,hit:0},started:performance.now(),game:"chase"};
+  for(const k in MV)G.reps[k]=0;
+  let e=0;for(const x of tl)if(x.ty==="work")e+=x.dur*G.exp*STRIDE*.8;G.expTotal=e;
+  show("play");resize();enterSeg(0);keepAwake(1);
+}
+function seg(){return G.tl[G.si];}
+const fb=(t,c)=>{const el=$("mFb");el.className="fb"+(c?" "+c:"");el.textContent=t;};
+function setRunCard(){$("mc").classList.remove("obs");$("mIc").textContent="🏃";$("mNm").textContent=G.mode==="loud"?"제자리 뛰기":"빠른 무릎 올리기";
+  $("mTip").textContent=G.sprint?"결승선까지 전력 질주! 무릎을 더 빠르게!":G.mode==="loud"?"가볍게 콩콩 뛰며 무릎을 높이. 빠를수록 멀리 달아나요":"무릎을 번갈아 빠르게 올려요. 발은 사뿐히, 쿵 없이. 빠를수록 멀리 달아나요";$("mUnit").textContent="걸음";}
+function setObsCard(O){$("mc").classList.add("obs");$("mIc").textContent=O.D.ic;$("mNm").textContent=O.D.act;$("mTip").textContent=O.D.n+"! "+MV[O.mv].tip;$("mUnit").textContent="/ "+O.need;$("mCombo").textContent="";}
+function enterSeg(i){
+  G.si=i;G.t=0;const s=seg();if(!s)return finish(0);
+  const chip=$("pChip");chip.className="chip "+(s.ty==="work"?(s.fin?"fin":"run"):s.ty==="rest"||s.ty==="ready"?"hide":s.ty);
+  chip.textContent={ready:"곧 시작",warm:"준비 운동",rest:s.first?"출발 준비":"숨기",work:s.fin?"최종 탈출":"추격전",cool:"마무리"}[s.ty];
+  $("pRnd").textContent=s.ty==="work"||s.ty==="rest"?"구간 "+(s.leg+1)+" / "+G.nLegs:s.ty==="warm"?"몸 데우기":s.ty==="cool"?"스트레칭":"";
+  fb("");$("mc").classList.remove("obs");$("mCombo").textContent="";
+  if(s.ty==="work"){
+    G.runCtr=mkCtr("run");G.runDirty=0;G.legSteps=0;G.obs=null;G.stun=0;G.fever=0;G.steps=[];
+    G.nextObs=G.el+(s.leg===0?4.5:3);
+    const prog=G.nLegs>1?s.leg/(G.nLegs-1):1;
+    G.mSpeed=STRIDE*G.exp*lerp(.84,.94,prog)*(s.fin?1.04:1);
+    G.gap=s.leg===0?30:clamp(G.gap+8,20,32);G.loc=s.loc;
+    setRunCard();SFX.go();SFX.roar();
+    G.banner=s.fin?{t:"최종 탈출!",s:"출구까지 달려요! 끝에 잠긴 문이…",life:2.4,col:"#ff3b4f"}:{t:"도망쳐!",s:G.loc.n+" · "+G.mon.sp.n+"가 쫓아와요",life:2,col:"#c6ff3d"};
+    say(s.fin?"최종 탈출! 출구까지 달려요!":s.leg===0?"도망쳐! 무릎을 빠르게!":"다시 도망쳐!");
+  }else{
+    G.runCtr=null;G.obs=null;
+    if(s.ty==="rest"){const nx=G.tl[i+1];G.loc=nx&&nx.loc||G.loc;
+      $("mIc").textContent="🌿";$("mNm").textContent=s.first?"출발 준비":"숨 고르기";$("mTip").textContent=s.first?"곧 괴물이 깨어나요. "+(G.mode==="loud"?"제자리 뛰기":"빠른 무릎 올리기")+"로 달아날 준비!":"덤불 속에 숨었어요. 숨을 고르고 다음 구간 준비!";$("mUnit").textContent="";
+      if(s.first){G.banner={t:"쿵… 쿵…",s:G.mon.sp.n+"가 깨어났다!",life:3,col:"#ff3b4f"};say("쿵, 쿵. "+G.mon.sp.n+"가 깨어났어요! 곧 도망쳐야 해요");SFX.roar();}
+      else if(s.fin){G.banner={t:"⚠ 마지막 추격",s:"출구가 보여요!",life:2.6,col:"#ffb02e"};say("숨었다! 다음은 마지막 추격이에요");SFX.tick();}
+      else{G.banner={t:"숨었다!",s:"괴물이 두리번거려요… 쉿",life:1.8,col:"#39e0ff"};say("숨었다! 숨 고르기. 다음은 "+(G.loc?G.loc.n:""));SFX.tick();}}
+    else if(s.ty==="warm"||s.ty==="cool"){$("mIc").textContent=s.ty==="warm"?"🔥":"🌿";$("mNm").textContent=s.w.n;$("mTip").textContent=s.w.tip;$("mUnit").textContent="";
+      if(s.ty==="warm"){G.ctr=mkCtr(null,WARMCTR[s.w.k]||{c:"move"});G.segReps=0;G.wLast=G.el;}
+      const first=G.tl[i-1].ty!==s.ty;say((first?(s.ty==="warm"?"준비 운동부터 해요. ":"추격 끝! 마무리 스트레칭이에요. "):"")+s.w.n);if(!first)SFX.tick();}
+    else if(s.ty==="ready"){$("mIc").textContent="⏳";$("mNm").textContent="곧 시작";$("mTip").textContent="몸이 오른쪽 위 화면에 보이게 서 주세요";$("mUnit").textContent="";say("핏 체이스를 시작합니다. 몸이 화면에 보이게 서 주세요");}
+    $("mReps").textContent="";$("mCombo").textContent="";
+  }
+  setAov();
+}
+function setAov(){const s=seg(),ov=$("aov");
+  const set=(a,b,c)=>{$("aT1").textContent=a;$("aT2").textContent=b;$("aT3").textContent=c;};
+  ov.style.display=s.ty==="work"?"none":"flex";
+  if(s.ty==="ready")set("준비","곧 시작해요",G.course+"분 코스 · "+(G.mode==="loud"?"신나게":"조용히")+" · "+LVL[G.lvl].n+" · 오늘의 괴물: "+G.mon.sp.n);
+  else if(s.ty==="warm")set("준비 운동",s.w.n,s.w.tip);
+  else if(s.ty==="cool")set("마무리 스트레칭",s.w.n,s.w.tip);
+  else if(s.ty==="rest")set(s.first?"출발 준비":s.fin?"⚠ 다음은 최종 탈출":"숨기 · 다음 구간",s.fin?"🚪 "+EXIT.n:"🏃 "+G.loc.n,
+    s.first?(G.mode==="loud"?"제자리 뛰기":"빠른 무릎 올리기")+"로 달아나요. 장애물이 오면 그 동작! ⬇️ 숙이기=스쿼트 · 📦 펀치 · ↔️ 사이드 스텝 · 🙌 하늘 찌르기":
+    s.fin?"출구 앞 철문은 펀치 연타로 부숴요. 그다음엔…?":"구간 "+(s.leg+1)+" / "+G.nLegs+" · 지금까지 "+Math.round(G.dist)+"m");
+}
+function obsGap(s){const prog=G.nLegs>1?s.leg/(G.nLegs-1):1;return lerp([0,7.5,6.5,5.5][G.lvl],[0,6,5,4.2][G.lvl],prog)+Math.random()*1.5;}
+function spawnObs(k,s){
+  const lv=G.lvl;if(!k){const pool=POOL[G.mode].filter(x=>x!==G.lastObsK);k=pick(pool);}
+  G.lastObsK=k;const D=OBS[k],need=D.need(lv),prog=G.nLegs>1?s.leg/(G.nLegs-1):1;
+  let warn=k==="gate"?2.2:lerp(2.4,1.7,prog),sur=0;
+  if(k!=="gate"&&s.leg>=2&&Math.random()<.2){warn=1.25;sur=1;}
+  const O={k,D,need,cnt:0,t0:G.el,warn,arr:G.el+warn,pre:.7,pt:D.pt(need),mv:D.mv,ctr:mkCtr(D.mv),thr:Math.min(.8,TQ[lv]+.06),g:0,sur,done:0,hitT:-9};
+  O.end=O.arr+D.win(need);G.obs=O;G.obsN++;
+  SFX.cwarn();say(D.say);if(sur)G.banner={t:"⚡ 갑자기!",s:D.act,life:1,col:"#ffd23d"};
+  setObsCard(O);fb(k==="gate"?"펀치 연타로 문을 부숴요!":"곧 "+D.n+"! "+D.act,"bad");
+}
+function updObs(O,s){
+  if(O.done){if(G.el-O.doneT>.9)G.obs=null;return;}
+  if(G.el>=O.arr-O.pre){
+    if(G.noCam){O.g=.5+.5*Math.sin(G.el*8);const k=clamp((G.el-O.arr+.2)/(O.pt*.6),0,1);const c=Math.floor(k*O.need);if(c>O.cnt){O.cnt=c;O.hitT=G.el;}}
+    else if(O.mv==="squat"||O.mv==="jsquat"){if(F.legs){O.g=clamp((1-F.q)/(1-O.thr),0,1.25);if(F.q<O.thr)O.cnt=1;}else O.g=0;}
+    else{const o=stepCtr(O.ctr,G.lvl);O.g=O.ctr.g;if(o.rep){O.cnt=Math.min(O.need,O.cnt+o.rep);O.hitT=G.el;SFX.chit();if(O.k==="box"||O.k==="gate"){G.shake=Math.max(G.shake,.3);debris(O,4);}}}
+    if(O.cnt>=O.need){clearObs(O,s);return;}
+  }
+  if(G.el>=O.end)crashObs(O,s);
+}
+function clearObs(O,s){
+  O.done=1;O.doneT=G.el;const perf=G.el-O.arr<=O.pt;
+  G.obsOk++;G.reps[O.mv]+=O.need;
+  if(perf){G.perfect++;G.pStreak++;G.bestPS=Math.max(G.bestPS,G.pStreak);}else G.pStreak=0;
+  const b=perf?4:2;G.dist+=b;if(!G.fever)G.gap+=b;
+  text(perf?"PERFECT! +"+b+"m":"통과! +"+b+"m",perf?"#ffd23d":"#c6ff3d");perf?SFX.perfect():SFX.ok();
+  setRunCard();fb(perf?(G.pStreak>=3?"퍼펙트 "+G.pStreak+"연속! 🔥":"퍼펙트! ✨"):"통과! 계속 달려요");
+  if(O.k==="box"||O.k==="gate")debris(O,O.k==="gate"?40:22);
+  G.nextObs=G.el+obsGap(s);
+  if(O.k==="gate")gateBroken(0);
+}
+function crashObs(O,s){
+  O.done=1;O.doneT=G.el;O.crash=1;G.crash++;G.pStreak=0;G.gap-=6;G.stun=.8;G.shake=1;SFX.crash();
+  text("쾅! -6m","#ff3b4f");setRunCard();fb("쾅! 다음엔 '"+O.D.act+"'","bad");
+  G.nextObs=G.el+obsGap(s)+.8;
+  if(O.k==="gate")gateBroken(1);
+  if(G.gap<=0)caught();
+}
+function caught(){
+  if(G.el-G.lastCaught<2)return;
+  G.caught++;G.lastCaught=G.el;G.dist=Math.max(0,G.dist-15);G.gap=14;G.stun=1.2;G.shake=1.6;G.mon.hit=1;SFX.roar();SFX.crash();
+  if(G.sprint)G.sprintCaught=1;
+  G.banner={t:"잡혔다!",s:"뿌리치고 다시 도망쳐요! (-15m)",life:1.8,col:"#ff3b4f"};say("잡혔다! 뿌리치고 다시 도망쳐!");
+}
+function gateBroken(cr){
+  G.gateDone=1;G.banner={t:cr?"간신히 빠져나왔다!":"탈출…?",s:cr?"문틈으로 겨우!":"철문을 부쉈다!",life:1.4,col:"#ffffff"};
+  later(1.3,()=>{const s=seg();if(!s||!s.fin||s.ty!=="work")return;G.sprint=1;G.gap=Math.min(G.gap,14);G.shake=1.4;SFX.roar();setRunCard();
+    G.banner={t:"반전!",s:G.mon.sp.n+"가 문을 뚫고 왔다! 결승선까지 전력 질주!",life:2.4,col:"#ff3b4f"};say("괴물이 문을 뚫고 왔어요! 결승선까지 전력 질주!");});
+}
+function later(sec,fn){G.timers.push({at:G.el+sec,fn});}
+function text(t,col){G.texts.push({t,col,life:1.3,y:0});}
+function debris(O,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=.25+Math.random()*.6;G.fx.push({x:.66,y:.62,vx:Math.cos(a)*v*.6+.15,vy:Math.sin(a)*v,life:1,col:O.k==="gate"?"#9aa3c7":"#c98a4a",r:3+Math.random()*6,sq:1});}}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*7,v=.15+Math.random()*.55;G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.2,life:1,col,r:2+Math.random()*5});}}
+
+function runWork(dt,s){
+  const O=G.obs;G.work+=dt;
+  if(G.stun>0)G.stun-=dt;
+  if(G.fever>0){G.fever-=dt;if(G.fever<=0){G.fever=0;G.gap=Math.min(G.gap,30);G.banner={t:"다시 쫓아온다!",s:G.mon.sp.n+"가 냄새를 맡았어요",life:1.6,col:"#ff3b4f"};SFX.roar();}}
+  const blocked=(O&&!O.done&&G.el>=O.arr)||G.stun>0;
+  // 1) 달리기 (막혀 있으면 안 셈)
+  let st=0;
+  if(blocked){G.runDirty=1;}
+  else{if(G.runDirty&&!G.noCam){G.runCtr=mkCtr("run");G.runDirty=0;}
+    G.runTime+=dt;
+    if(G.noCam){G.auto+=dt*G.exp;while(G.auto>=1){G.auto--;st++;}G.runCtr.g=.6+.5*Math.sin(G.el*7);}
+    else{const o=stepCtr(G.runCtr,G.lvl);st=o.rep;if(o.shallow&&!(O&&!O.done)){fb("무릎을 더 높이! 🙅","bad");SFX.shallow();}else if(st&&!(O&&!O.done)&&$("mFb").className!=="fb")fb("");}}
+  for(let k=0;k<st;k++){G.steps.push(G.el);G.reps.run++;G.legSteps++;}
+  while(G.steps.length&&G.steps[0]<G.el-1.6)G.steps.shift();
+  G.rate+=(G.steps.length/1.6-G.rate)*Math.min(1,dt*2.5);if(blocked)G.rate*=Math.max(0,1-dt*4);
+  G.maxRate=Math.max(G.maxRate,G.rate);
+  const mult=(G.fever?2:1)*(G.sprint?1.25:1);
+  G.v=blocked?0:G.rate*STRIDE*mult;G.dist+=G.v*dt;G.phase+=dt*(blocked?0:Math.max(G.rate,.0)*.5);
+  // 2) 괴물
+  if(!G.fever){const ms=G.mSpeed*(G.sprint?1.12:1),pv=blocked?0:G.rate*STRIDE*(G.sprint?1.25:1);G.gap+=(pv-ms)*dt;if(G.gap<=0&&G.stun<=0)caught();}
+  if(G.gap<12&&!G.fever){G.hbT-=dt;if(G.hbT<=0){SFX.hb();G.hbT=.35+Math.max(0,G.gap)/14;}}
+  if(!G.fever&&!s.fin&&G.gap>=45){G.fever=8;G.feverN++;SFX.fever();G.banner={t:"FEVER TIME!",s:"괴물이 길을 잃었다! 8초 동안 거리 2배",life:2,col:"#ffd23d"};say("피버 타임! 거리 두 배!");burst(.6,.5,"#ffd23d",50);}
+  // 3) 장애물
+  const left=s.dur-G.t;
+  if(O)updObs(O,s);
+  else if(s.fin&&!G.gateDone&&left<=18)spawnObs("gate",s);
+  else if(G.el>=G.nextObs&&left>5&&!(s.fin&&left<23))spawnObs(null,s);
+  const A=G.obs&&!G.obs.done&&G.el>=G.obs.arr-G.obs.pre?G.obs:null;
+  G.met=A?MV[A.mv].met:MV.run.met*(G.mode==="loud"?1.1:1)*clamp(.4+.6*G.rate/G.exp,.45,1.15);
+}
+function endLeg(s){
+  G.obs=null;G.stun=0;
+  if(s.fin){G.escaped=G.sprint&&!G.sprintCaught?1:0;
+    if(G.escaped){G.banner={t:"탈출 성공!",s:"🚁 "+G.mon.sp.n+"를 따돌렸어요!",life:3.2,col:"#c6ff3d"};SFX.win();burst(.5,.45,"#c6ff3d",70);burst(.5,.45,"#ffd23d",60);say("탈출 성공! 정말 대단해요!");}
+    else{G.banner={t:"아깝다!",s:"마지막에 붙잡혔지만 끝까지 달렸어요",life:3,col:"#ffb02e"};say("아깝다! 그래도 끝까지 달렸어요");}}
+}
+function tick(dt,now){
+  const s=seg();if(!s)return;
+  G.t+=dt;G.el+=dt;
+  if(G.timers.length){const due=G.timers.filter(x=>G.el>=x.at);G.timers=G.timers.filter(x=>G.el<x.at);for(const x of due)x.fn();}
+  let met=s.ty==="warm"?3.5:s.ty==="cool"?2.3:s.ty==="rest"?2.8:s.ty==="ready"?1.5:3;
+  if(s.ty==="work"){runWork(dt,s);met=G.met;}
+  G.kcal+=met*G.kg*dt/3600;
+  if(s.ty==="warm"){const Wt=COURSE[G.course].warm*30;
+    if(G.noCam)G.heat=clamp(G.heat+dt*100/(Wt*.8),0,100);
+    else{const o=stepCtr(G.ctr,G.lvl);
+      if(o.rep){G.segReps+=o.rep;G.wLast=G.el;G.heat=clamp(G.heat+o.rep*100/(Wt*.75),0,100);SFX.step();fb(G.segReps%5===0?"좋아요! 체온 "+Math.round(G.heat)+"% 🔥":pick(["좋아요!","그렇죠!","잘하고 있어요!","가볍게~"]));}
+      else if(G.el-G.wLast>4){const msg=F.energy>2.5?"지금은 '"+s.w.n+"'! 그림처럼 따라 해요":"같이 움직여요! 🙂";if($("mFb").textContent!==msg){fb(msg,"bad");if(!G.wHint||G.el-G.wHint>12){G.wHint=G.el;say(F.energy>2.5?s.w.n+", 그림처럼 따라 해요":"같이 움직여요");}}}}}
+  if(s.ty==="cool"&&!G.noCam&&Math.floor(G.t*2)!==G.cHalf){G.cHalf=Math.floor(G.t*2);const calm=F.energy<2.2;fb(!F.vis?"화면 안에서 해요":s.w.k==="breath"?((G.t%8)<4?"코로 들이쉬고…":"입으로 길게 내쉬고…"):calm?"좋아요, 그대로 버텨요 ✓":"천천히~ 가만히 버텨요",calm||s.w.k==="breath"?"":"bad");}
+  if((s.ty==="warm"||s.ty==="cool")&&s.w.half&&!s.halfSaid&&G.t>=s.dur/2){s.halfSaid=1;say(s.w.half);SFX.tick();}
+  const left=s.dur-G.t,lc=Math.ceil(left);if(lc!==G.lastCount){G.lastCount=lc;if(lc<=3&&lc>=1&&(s.ty==="work"||s.ty==="rest"||s.ty==="ready")){SFX.tick();if(s.ty!=="work")say(String(lc));}
+    if(lc===10&&s.ty==="work"&&!s.fin)say("10초만 더!");}
+  if(G.el>=G.mainT0){const idx=Math.floor((G.el-G.mainT0)/5);while(G.curve.length<=idx)G.curve.push(Math.round(G.dist));}
+  if(!G.noCam&&!F.vis&&s.ty==="work")G.offT+=dt;else G.offT=0;
+  if(G.t>=s.dur){
+    if(s.ty==="work")endLeg(s);
+    if(G.si+1>=G.tl.length)return finish(0);
+    enterSeg(G.si+1);
+  }
+}
+function ghostAt(el){const g=G.ghost&&G.ghost.curve;if(!g||!g.length)return null;const x=(el-G.mainT0)/5;if(x<=0)return 0;const i=Math.floor(x);if(i>=g.length-1)return g[g.length-1];return lerp(g[i],g[i+1],x-i);}
+/* ───────── 그리기: 옆으로 달리는 추격 장면 ───────── */
+const hash=n=>{const s=Math.sin(n*12.9898)*43758.5453;return s-Math.floor(s);};
+function skyline(g,W,gy,off,bw,hMin,hMax,col,win,seed){
+  const i0=Math.floor(off/bw)-1;
+  for(let i=i0;i<i0+Math.ceil(W/bw)+3;i++){const h=hMin+(hMax-hMin)*hash(i*7.13+seed),x=i*bw-off,w=bw*(.72+.25*hash(i*3.7+seed));
+    g.fillStyle=col;g.fillRect(x,gy-h,w,h+2);
+    if(win){g.fillStyle=win;const cw=Math.max(5,bw*.07),ch=cw*1.3;for(let yy=gy-h+ch;yy<gy-ch*1.5;yy+=ch*2)for(let xx=x+cw;xx<x+w-cw*1.5;xx+=cw*2)if(hash(i*13.1+yy*.71+xx*.37+seed)>.62)g.fillRect(xx,yy,cw,ch);}}
+}
+// 옆모습 달리기 사람 (오른쪽을 봄). P={k,ph,a,side}
+function drawRunner(g,x,gy,u,P,col,alpha,t){
+  let hipY=gy-u*.5,lean=.2,dx=0;let legs,arms;
+  const k=P.k;
+  if(k==="run"||k==="stumble"){const p=P.ph*Math.PI*2;hipY-=Math.abs(Math.sin(p))*u*.035;
+    legs=[[.85*Math.sin(p),.15+1.25*Math.max(0,Math.sin(p+1.3))],[.85*Math.sin(p+Math.PI),.15+1.25*Math.max(0,Math.sin(p+Math.PI+1.3))]];
+    arms=[[-.95*Math.sin(p),1.6],[-.95*Math.sin(p+Math.PI),1.6]];lean=.24;
+    if(k==="stumble"){lean=-.35+.1*Math.sin(t*18);arms=[[2.4+.5*Math.sin(t*22),.4],[2+.5*Math.sin(t*19),.6]];}}
+  else if(k==="duck"||k==="hide"){const a=k==="hide"?.95:clamp(P.a,0,1);hipY=gy-u*(.5-.22*a);legs=[[1.35*a,2.3*a],[1.2*a+.05,2.1*a]];lean=.2+.75*a;arms=[[.9*a+.2,.4],[.7*a+.2,.6]];}
+  else if(k==="punch"){const e=clamp(P.a,0,1),sd=P.side|0;legs=[[.35,.25],[-.3,.12]];lean=.12;
+    const ext=[lerp(.7,1.55,e),lerp(2.2,0,e)],gd=[.7,2.25];arms=sd?[gd,ext]:[ext,gd];}
+  else if(k==="press"){const a=clamp(P.a,0,1);legs=[[.08,.05],[-.08,.05]];lean=.04;arms=[[lerp(.4,3.0,a),lerp(2.2,0,a)],[lerp(.3,2.9,a),lerp(2.1,0,a)]];}
+  else if(k==="side"){dx=Math.sin(t*7)*u*.1;legs=[[.35+.15*Math.sin(t*7),.1],[-.35+.15*Math.sin(t*7),.1]];lean=.05;arms=[[1.1,.6],[.9,.7]];}
+  else if(k==="jack"){const a=clamp(P.a,0,1);hipY-=a*u*.05;legs=[[.4*a,.05],[-.4*a,.05]];lean=.04;arms=[[lerp(.2,2.9,a),0],[lerp(.2,2.8,a),0]];}
+  else{const b=Math.sin(t*2.2)*u*.008;hipY+=b;legs=[[.06,.05],[-.06,.05]];arms=[[.12,.35],[-.1,.3]];lean=.05;}
+  x+=dx;
+  const L1=u*.26,L2=u*.26,T=u*.34,UA=u*.17,FA=u*.16,H=[x,hipY];
+  const N=[x+Math.sin(lean)*T,hipY-Math.cos(lean)*T],head=[N[0]+Math.sin(lean)*u*.1,N[1]-Math.cos(lean)*u*.1];
+  const leg=([th,kb])=>{const kn=[H[0]+Math.sin(th)*L1,H[1]+Math.cos(th)*L1];return[kn,[kn[0]+Math.sin(th-kb)*L2,kn[1]+Math.cos(th-kb)*L2]];};
+  const arm=([a,b])=>{const el=[N[0]+Math.sin(a)*UA,N[1]+Math.cos(a)*UA];return[el,[el[0]+Math.sin(a+b)*FA,el[1]+Math.cos(a+b)*FA]];};
+  const LG=legs.map(leg),AM=arms.map(arm);
+  g.save();g.globalAlpha=alpha==null?1:alpha;g.lineCap="round";g.lineJoin="round";
+  g.fillStyle="rgba(0,0,0,.4)";g.beginPath();g.ellipse(x,gy+u*.01,u*.2,u*.03,0,0,7);g.fill();
+  // 목도리
+  g.strokeStyle="#ff3b4f";g.lineWidth=u*.035;g.beginPath();g.moveTo(N[0],N[1]+u*.02);for(let i=1;i<=5;i++)g.lineTo(N[0]-i*u*.06,N[1]+u*.02+Math.sin(t*14-i*.9)*u*.025*i*.4+i*u*.008);g.stroke();
+  const ln=(a,b,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();};
+  for(const pass of[0,1]){const w=pass?u*.06:u*.088;
+    const c0=pass?col:"rgba(0,0,0,.55)",cf=pass?shade(col):"rgba(0,0,0,.55)";
+    g.shadowColor=col;g.shadowBlur=pass?14:0;
+    g.strokeStyle=cf;ln(N,AM[1][0],w);ln(AM[1][0],AM[1][1],w);ln(H,LG[1][0],w);ln(LG[1][0],LG[1][1],w);
+    g.strokeStyle=c0;ln(H,N,w*1.3);g.fillStyle=c0;g.beginPath();g.arc(head[0],head[1],u*(pass?.075:.092),0,7);g.fill();
+    ln(H,LG[0][0],w);ln(LG[0][0],LG[0][1],w);ln(N,AM[0][0],w);ln(AM[0][0],AM[0][1],w);}
+  g.shadowBlur=0;g.fillStyle="#fff";for(const a of AM){g.beginPath();g.arc(a[1][0],a[1][1],u*.028,0,7);g.fill();}
+  g.fillStyle="#ff3b4f";g.fillRect(head[0]-u*.075,head[1]-u*.035,u*.15,u*.03);// 머리띠
+  g.restore();
+}
+function shade(c){if(c[0]!=="#"||c.length<7)return c;const n=parseInt(c.slice(1,7),16),f=.62;return"rgb("+((n>>16&255)*f|0)+","+((n>>8&255)*f|0)+","+((n&255)*f|0)+")";}
+function drawObs(g,O,x,gy,u,t,el){
+  const k=O.k;g.save();
+  if(O.done&&O.crash){g.translate(x,gy);g.rotate(-.5);g.translate(-x,-gy);}
+  if(k==="duck"){const y=gy-u*.88,w=u*.7;g.fillStyle="#333a55";g.fillRect(x+w*.5,y-u*.05,u*.05,gy-y+u*.05);g.fillRect(x-w*.5-u*.05,y-u*.05,u*.05,gy-y+u*.05);
+    for(let i=0;i<7;i++){g.fillStyle=i%2?"#16121a":"#ffd23d";g.beginPath();const x0=x-w*.5+i*w/7;g.moveTo(x0,y);g.lineTo(x0+w/7,y);g.lineTo(x0+w/7,y+u*.13);g.lineTo(x0,y+u*.13);g.fill();}
+    g.fillStyle="#ff3b4f";g.shadowColor="#ff3b4f";g.shadowBlur=14;g.beginPath();g.arc(x,y-u*.04,u*.03,0,7);g.fill();g.shadowBlur=0;}
+  else if(k==="box"||k==="gate"){if(!(O.done&&!O.crash)){
+    if(k==="box"){const b=u*.27,cr=O.cnt/O.need;const P=[[-.5,0],[.5,0],[0,1]];for(const[px,py]of P){const bx=x+px*b-b/2,by=gy-b-py*b;g.fillStyle="#b9773e";g.fillRect(bx,by,b,b);g.strokeStyle="#5a3416";g.lineWidth=u*.015;g.strokeRect(bx,by,b,b);g.beginPath();g.moveTo(bx,by);g.lineTo(bx+b,by+b);g.moveTo(bx+b,by);g.lineTo(bx,by+b);g.stroke();
+        if(cr>0){g.strokeStyle="#1a0e06";g.lineWidth=u*.012;g.beginPath();for(let i=0;i<Math.ceil(cr*4);i++){const cx=bx+b*hash(i+px*3+py*7),cy=by+b*hash(i*2.3+px+py);g.moveTo(cx,cy);g.lineTo(cx+b*.25*(hash(i*5.1)-.5),cy+b*.3);}g.stroke();}}}
+    else{const w=u*.55,h=u*1.25,bx=x-w/2,by=gy-h,cr=O.cnt/O.need;g.fillStyle="#4a5270";g.fillRect(bx,by,w,h);g.strokeStyle="#1c2033";g.lineWidth=u*.025;g.strokeRect(bx,by,w,h);
+      for(let i=1;i<4;i++){g.beginPath();g.moveTo(bx,by+h*i/4);g.lineTo(bx+w,by+h*i/4);g.stroke();}
+      g.fillStyle="#ffd23d";g.fillRect(x-u*.06,by+h*.45,u*.12,u*.12);g.strokeStyle="#ffd23d";g.lineWidth=u*.02;g.beginPath();g.arc(x,by+h*.45,u*.045,Math.PI,0);g.stroke();
+      if(cr>0){g.strokeStyle="#0d0f1a";g.lineWidth=u*.014;g.beginPath();for(let i=0;i<Math.ceil(cr*9);i++){const cx=bx+w*hash(i*1.7),cy=by+h*hash(i*3.3);g.moveTo(cx,cy);g.lineTo(cx+w*.3*(hash(i*7.7)-.5),cy+h*.15);}g.stroke();}
+      g.fillStyle="rgba(255,59,79,"+(.25+.2*Math.sin(t*10))+")";g.fillRect(bx,by,w,h);}}}
+  else if(k==="squeeze"){const gp=u*.2;for(const d of[-1,1]){const bx=x+d*(gp/2)+(d<0?-u*.32:0);g.fillStyle="#2b3150";g.fillRect(bx,gy-u*1.3,u*.32,u*1.3);g.fillStyle="#ff8a3d";for(let i=0;i<4;i++)g.fillRect(bx,gy-u*(.25+i*.3),u*.32,u*.05);}
+    g.font="900 "+Math.round(u*.22)+"px 'Black Han Sans',sans-serif";g.textAlign="center";g.fillStyle="#ffd23d";g.fillText("↔",x,gy-u*1.38);}
+  else if(k==="bars"){const y=gy-u*1.32,w=u*.9;g.fillStyle="#2a5a8a";g.fillRect(x-w/2,gy-u*.02,w,u*.06);g.fillStyle="rgba(57,224,255,.35)";g.fillRect(x-w/2,gy,w,u*.08);
+    g.strokeStyle="#c9d3ff";g.lineWidth=u*.04;g.beginPath();g.moveTo(x-w/2,gy);g.lineTo(x-w/2,y);g.lineTo(x+w/2,y);g.lineTo(x+w/2,gy);g.stroke();g.lineWidth=u*.02;for(let i=1;i<6;i++){g.beginPath();g.moveTo(x-w/2+i*w/6,y);g.lineTo(x-w/2+i*w/6,y+u*.06);g.stroke();}}
+  else if(k==="pit"){const w=u*.75;const gr=g.createLinearGradient(0,gy,0,gy+u*.3);gr.addColorStop(0,"#000");gr.addColorStop(1,"#3a0a12");g.fillStyle=gr;g.beginPath();g.ellipse(x,gy+u*.03,w/2,u*.07,0,0,7);g.fill();g.strokeStyle="#ff3b4f";g.lineWidth=u*.015;g.stroke();}
+  else if(k==="hurdle"){const w=u*.5,h=u*.45;g.strokeStyle="#e9ecff";g.lineWidth=u*.035;g.beginPath();g.moveTo(x-w/2,gy);g.lineTo(x-w/2,gy-h);g.moveTo(x+w/2,gy);g.lineTo(x+w/2,gy-h);g.stroke();for(let i=0;i<5;i++){g.fillStyle=i%2?"#ff3b4f":"#fff";g.fillRect(x-w/2+i*w/5,gy-h,w/5,u*.07);}}
+  g.restore();
+  // 말풍선 (아직 못 지났을 때)
+  if(!O.done){const by=gy-u*(k==="gate"?1.62:k==="bars"||k==="squeeze"?1.68:1.4),fs=Math.round(u*.15),txt=O.D.ic+" "+O.D.act+(O.need>1?"  "+O.cnt+"/"+O.need:"");
+    g.font="900 "+fs+"px 'Black Han Sans',sans-serif";const tw=g.measureText(txt).width+fs*1.4,bx=clamp(x-tw/2,8,AW-tw-8);
+    const blocked=el>=O.arr,col=blocked?"#ff3b4f":"#ffd23d";
+    g.fillStyle="rgba(8,8,20,.86)";rr(g,bx,by-fs*1.05,tw,fs*1.8,fs*.5);g.fill();g.lineWidth=3;g.strokeStyle=col;g.stroke();
+    // 남은 시간 막대
+    const rem=blocked?clamp((O.end-el)/(O.end-O.arr),0,1):1;g.fillStyle=col;g.fillRect(bx+fs*.4,by+fs*.55,(tw-fs*.8)*rem,4);
+    g.fillStyle="#fff";g.textAlign="left";g.textBaseline="middle";g.fillText(txt,bx+fs*.7,by-fs*.12);}
+}
+// S: 장면 상태 (게임과 처음 화면이 같이 씀)
+function drawWorld(g,W,H,S){
+  const t=S.time,gy=H*.8,px=W*.6,u=H*.36,PXM=W/22,loc=S.loc;
+  const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,loc.sky[0]);sk.addColorStop(1,loc.sky[1]);g.fillStyle=sk;g.fillRect(-30,-30,W+60,gy+30);
+  g.fillStyle="#fff";for(let i=0;i<34;i++){g.globalAlpha=.15+.35*(.5+.5*Math.sin(t*2+i));g.fillRect((i*97.3+W*.03)%W,(i*53.7)%(H*.45),2,2);}g.globalAlpha=1;
+  g.fillStyle="rgba(255,240,210,.9)";g.shadowColor=loc.glow;g.shadowBlur=40;g.beginPath();g.arc(W*.82,H*.16,H*.06,0,7);g.fill();g.shadowBlur=0;
+  const off=S.dist*PXM;
+  skyline(g,W,gy,off*.12,W*.11,H*.18,H*.42,loc.b1,null,1);
+  skyline(g,W,gy,off*.35,W*.14,H*.12,H*.32,loc.b2,loc.win,2);
+  // 가로등
+  const lw=W*.42,lo=(off*.75)%lw;for(let x=-lo;x<W+lw;x+=lw){g.fillStyle="#1c2030";g.fillRect(x,gy-H*.42,4,H*.42);g.fillRect(x,gy-H*.42,W*.04,4);
+    const cg=g.createRadialGradient(x+W*.04,gy-H*.4,2,x+W*.04,gy-H*.4,H*.35);cg.addColorStop(0,"rgba(255,230,160,.25)");cg.addColorStop(1,"rgba(255,230,160,0)");g.fillStyle=cg;g.beginPath();g.arc(x+W*.04,gy-H*.4,H*.35,0,7);g.fill();}
+  // 바닥
+  g.fillStyle=loc.gr;g.fillRect(-30,gy,W+60,H-gy+30);
+  g.strokeStyle=loc.glow;g.lineWidth=3;g.shadowColor=loc.glow;g.shadowBlur=14;g.beginPath();g.moveTo(-30,gy);g.lineTo(W+30,gy);g.stroke();g.shadowBlur=0;
+  g.fillStyle="rgba(255,255,255,.18)";const dw=W*.09,dofs=off%(dw*2);for(let x=-dofs;x<W+dw;x+=dw*2)g.fillRect(x,gy+(H-gy)*.5,dw,4);
+  // 속도선
+  if(S.v>2.4||S.fever){g.strokeStyle=S.fever?"rgba(255,210,61,.55)":"rgba(255,255,255,.18)";g.lineWidth=2;for(let i=0;i<14;i++){const y=H*.15+hash(i*3.1)*H*.6,x=(W-((t*W*1.6+hash(i)*W*2)%(W*1.6)));g.beginPath();g.moveTo(x,y);g.lineTo(x+W*.12,y);g.stroke();}}
+  // 결승선
+  if(S.finishX!=null){const fx=S.finishX;for(let i=0;i<10;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?"#fff":"#111";g.fillRect(fx+j*u*.06,gy-u*1.3+i*u*.13,u*.06,u*.13);}
+    g.font="900 "+Math.round(u*.16)+"px 'Black Han Sans',sans-serif";g.fillStyle="#c6ff3d";g.textAlign="center";g.fillText("FINISH",fx+u*.06,gy-u*1.38);}
+  // 유령
+  if(S.ghostOff!=null){const gx=px+clamp(S.ghostOff*PXM*.6,-W*.5,W*.32);drawRunner(g,gx,gy,u,{k:"run",ph:S.phase*1.03+.3},"#9b7bff",.32,t);
+    g.font="800 "+Math.round(u*.08)+"px Pretendard,sans-serif";g.textAlign="center";g.fillStyle="rgba(200,185,255,.85)";g.fillText("👻 지난번 나",gx,gy-u*1.08);}
+  // 장애물
+  const O=S.obs;if(O){const prog=clamp((S.el-O.t0)/O.warn,0,1),e=1-Math.pow(1-prog,2);let ox=lerp(W+u*.6,px+u*.55,e);
+    if(O.done&&!O.crash)ox=px+u*.55-(S.el-O.doneT)*W*1.3;else if(O.done)ox=px+u*.55-(S.el-O.doneT)*W*.9;
+    drawObs(g,O,ox,gy,u,t,S.el);}
+  // 사람
+  if(S.pose)drawRunner(g,px,gy,u,S.pose,S.fever?"#ffd23d":"#c6ff3d",1,t);
+  if(S.pose&&S.pose.k==="hide"){for(let i=0;i<6;i++){g.fillStyle=i%2?"#123a22":"#1a5230";g.beginPath();g.arc(px-u*.35+i*u*.15,gy-u*.08-hash(i)*u*.12,u*.17,0,7);g.fill();}}
+  if(S.fever){g.save();g.globalAlpha=.5;for(let i=0;i<6;i++){g.strokeStyle=["#ff3b4f","#ffb02e","#ffd23d","#c6ff3d","#39e0ff","#9b7bff"][i];g.lineWidth=u*.03;g.beginPath();const y=gy-u*.75+i*u*.035;g.moveTo(px-u*1.4,y+Math.sin(t*8+i)*4);g.quadraticCurveTo(px-u*.7,y+Math.sin(t*8+i+1)*8,px-u*.05,y);g.stroke();}g.restore();}
+  // 괴물
+  if(S.gap!=null){const ms=H*.17,gp=S.fever?60:S.gap,mx=px-W*.12-clamp(gp,0,60)/40*W*.42,my=gy-ms*.95;
+    if(mx>-ms*1.2){const step=Math.sin(t*(S.monHide?3:12));g.fillStyle="#120a14";for(const d of[-1,1]){g.beginPath();g.ellipse(mx+d*ms*.45+step*d*ms*.18,gy-ms*.06,ms*.24,ms*.1,0,0,7);g.fill();}
+      drawMob(g,{sp:S.mon.sp,seed:S.mon.seed,boss:0},mx+(S.monHide?Math.sin(t*.9)*W*.05:0),my,ms,t,{angry:1,look:S.monHide?Math.sin(t*1.3):1,hit:S.mon.hit||0,p2:S.gap<8&&!S.fever&&!S.monHide});
+      if(S.fever||S.monHide){g.font="900 "+Math.round(ms*.6)+"px 'Black Han Sans',sans-serif";g.fillStyle="#ffd23d";g.textAlign="center";g.fillText("?",mx+ms*.3,my-ms*1.3+Math.sin(t*4)*6);}}
+    else if(!S.monHide){g.font="900 "+Math.round(H*.05)+"px 'Black Han Sans',sans-serif";g.textAlign="left";g.textBaseline="middle";g.fillStyle="#ff3b4f";g.fillText("◀ 👹 "+Math.round(gp)+"m",12,gy-H*.2);}}
+  // 위험: 붉은 가장자리
+  if(S.gap!=null&&S.gap<12&&!S.fever&&!S.monHide){const a=(12-Math.max(0,S.gap))/12*(.45+.2*Math.sin(t*9));const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(255,0,30,0)");vg.addColorStop(1,"rgba(255,0,30,"+a+")");g.fillStyle=vg;g.fillRect(0,0,W,H);}
+}
+function curPose(s){
+  if(s.ty==="rest")return{k:"hide"};
+  if(s.ty!=="work")return null;
+  if(G.stun>0)return{k:"stumble",ph:G.phase};
+  const O=G.obs;
+  if(O&&!O.done&&G.el>=O.arr-O.pre){const m=O.mv;
+    if(m==="squat"||m==="jsquat")return{k:"duck",a:G.noCam?.5+.5*Math.sin(G.el*5):O.g};
+    if(m==="punch")return{k:"punch",a:clamp(1-(G.el-O.hitT)*3.5,0,1),side:O.cnt%2};
+    if(m==="press")return{k:"press",a:G.noCam?.5+.5*Math.sin(G.el*5):clamp(O.g,0,1)};
+    if(m==="side")return{k:"side"};
+    if(m==="jack")return{k:"jack",a:G.noCam?.5+.5*Math.sin(G.el*6):clamp(O.g,0,1)};}
+  if(G.rate<.25)return{k:"stand"};
+  return{k:"run",ph:G.phase};
+}
+function drawArena(now,dt){
+  const g=AC.getContext("2d"),W=AW,H=AH,s=seg(),t=now/1000;if(!W||!s)return;
+  g.save();if(G.shake>0){g.translate((Math.random()-.5)*G.shake*14,(Math.random()-.5)*G.shake*14);}
+  const work=s.ty==="work",gh=work?ghostAt(G.el):null;G.mon.hit=Math.max(0,(G.mon.hit||0)-dt*2);
+  let finishX=null;if(work&&s.fin&&G.sprint){finishX=W*.6+H*.36*.3+clamp((s.dur-G.t)/6,0,1.6)*W*.45;}
+  drawWorld(g,W,H,{time:t,dist:G.dist,v:work?G.v:0,fever:work&&G.fever>0,loc:G.loc||LOCS[0],phase:G.phase,pose:curPose(s),obs:work?G.obs:null,el:G.el,
+    gap:work||s.ty==="rest"&&!s.first?(work?G.gap:22):null,monHide:s.ty==="rest",mon:G.mon,ghostOff:gh!=null?gh-G.dist:null,finishX});
+  if(!work){g.fillStyle=s.ty==="rest"?"rgba(4,6,16,.5)":"rgba(4,6,16,.72)";g.fillRect(0,0,W,H);
+    const k=s.ty==="rest"?(G.mode==="loud"?"run":"knee"):s.ty==="ready"?"breath":s.w.k,col=s.ty==="rest"?"#c6ff3d":s.ty==="warm"?"#ff8a3d":"#3dffb0";
+    figBig(g,k,t,W,H,col,G.t/s.dur);}
+  // 화면 글자 (거리·간격)
+  if(work){const fs=Math.round(H*.085);g.textAlign="left";g.textBaseline="top";g.font="900 "+fs+"px 'Black Han Sans',sans-serif";g.lineWidth=6;g.strokeStyle="rgba(0,0,0,.6)";
+    const dtx=Math.round(G.dist)+"m";g.strokeText(dtx,W*.03,H*.04);g.fillStyle="#fff";g.fillText(dtx,W*.03,H*.04);
+    g.font="800 "+Math.round(H*.035)+"px Pretendard,sans-serif";g.fillStyle="#c9d0f2";g.fillText(G.loc.n+(G.fever?" · 🌈 FEVER ×2":G.sprint?" · 🏁 전력 질주!":""),W*.03,H*.04+fs*1.05);
+    // 괴물과의 거리
+    const bw=W*.34,bx=W*.63,by=H*.05,bh=H*.03,gp=G.fever?50:clamp(G.gap,0,50),danger=G.gap<12&&!G.fever;
+    g.fillStyle="rgba(0,0,0,.5)";rr(g,bx-6,by-6,bw+12,bh+12,10);g.fill();
+    const hg=g.createLinearGradient(bx,0,bx+bw,0);hg.addColorStop(0,"#ff3b4f");hg.addColorStop(.3,"#ffb02e");hg.addColorStop(1,"#c6ff3d");g.fillStyle=hg;rr(g,bx,by,bw*gp/50,bh,bh/2);g.fill();
+    g.font="800 "+Math.round(H*.034)+"px Pretendard,sans-serif";g.textBaseline="top";g.textAlign="left";g.fillStyle=danger?"#ff6b7a":"#fff";
+    g.fillText(G.fever?"👹 괴물이 길을 잃었어요!":"👹 "+Math.max(0,Math.round(G.gap))+"m 뒤"+(danger?" · 바짝!":""),bx,by+bh+8);}
+  // 부스러기·글자
+  for(const p of G.fx){p.life-=dt*1.1;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.9*dt;g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.col;if(p.sq)g.fillRect(p.x*W,p.y*H,p.r,p.r);else{g.beginPath();g.arc(p.x*W,p.y*H,p.r,0,7);g.fill();}}g.globalAlpha=1;
+  G.fx=G.fx.filter(p=>p.life>0);
+  for(const x of G.texts){x.life-=dt;x.y+=dt*60;g.globalAlpha=clamp(x.life*1.5,0,1);g.font="900 "+Math.round(H*.06)+"px 'Black Han Sans',sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineWidth=6;g.strokeStyle="rgba(0,0,0,.7)";
+    g.strokeText(x.t,W*.6,H*.33-x.y);g.fillStyle=x.col;g.fillText(x.t,W*.6,H*.33-x.y);}g.globalAlpha=1;G.texts=G.texts.filter(x=>x.life>0);
+  if(G.banner){const b=G.banner;b.life-=dt;b.age=(b.age||0)+dt;const sc=Math.min(1,b.age*5),a=Math.min(1,b.life*2);
+    g.globalAlpha=a;g.textAlign="center";g.textBaseline="middle";g.save();g.translate(W*.5,work?H*.3:H*.16);g.scale(.6+.4*sc,.6+.4*sc);
+    g.font="900 "+Math.round(H*.13)+"px 'Black Han Sans',sans-serif";g.lineWidth=10;g.strokeStyle="rgba(0,0,0,.65)";g.strokeText(b.t,0,0);g.fillStyle=b.col;g.shadowColor=b.col;g.shadowBlur=30;g.fillText(b.t,0,0);g.shadowBlur=0;
+    g.font="800 "+Math.round(H*.045)+"px Pretendard,sans-serif";g.fillStyle="#fff";g.strokeText(b.s,0,H*.1);g.fillText(b.s,0,H*.1);g.restore();g.globalAlpha=1;if(b.life<=0)G.banner=null;}
+  g.restore();G.shake=Math.max(0,G.shake-dt*2.5);
+}
+function rr(g,x,y,w,h,r){r=Math.min(r,h/2,Math.max(0,w)/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawCard(cv){const c=fitCv(cv);if(!c)return;const{g,W,H,t}=c;
+  drawWorld(g,W,H,{time:t,dist:t*3.4,v:2.6,loc:LOCS[dayNo()%LOCS.length],phase:t*1.35,pose:{k:"run",ph:t*1.35},obs:null,el:t,gap:15+9*Math.sin(t*.45),mon:{sp:chaserToday(),seed:1.3},ghostOff:null});}
+function hud(now){
+  const s=seg();if(!s)return;const left=s.dur-G.t;
+  $("pClock").textContent=fmt(left);$("pClock").classList.toggle("hot",s.ty==="work"&&left<=5);
+  $("pKcal").textContent=Math.round(G.kcal);$("pLeft").textContent=fmt(G.T-(s.t0+G.t));
+  const gs=(v)=>{$("mGauge").firstElementChild.style.width=clamp(v/1.2,0,1)*100+"%";$("mGauge").classList.toggle("full",v>=1);$("mGauge").style.visibility="visible";};
+  if(s.ty==="warm"&&G.ctr){$("mReps").textContent=G.segReps;$("mUnit").textContent="회";$("aBig").textContent=G.segReps?G.segReps+"회":"";gs(G.ctr.g);}
+  else if(s.ty==="work"){const O=G.obs&&!G.obs.done?G.obs:null;
+    if(O){$("mReps").textContent=O.cnt;gs(O.g);}else{$("mReps").textContent=G.legSteps;$("mCombo").textContent=G.rate.toFixed(1)+" 걸음/초";gs(G.runCtr?G.runCtr.g:0);}}
+  else{$("mGauge").style.visibility="hidden";if(s.ty==="rest"||s.ty==="ready")$("aBig").textContent=Math.ceil(left);else $("aBig").textContent="";}
+  const cw=$("camWarn"),O=G.obs&&!G.obs.done?G.obs:null,needLegs=s.ty==="work"&&(!O||["squat","jsquat","jack"].includes(O.mv)),legsMissing=needLegs&&F.vis&&!F.legs;
+  cw.style.display=!G.noCam&&(G.offT>1.5||legsMissing)?"block":"none";cw.textContent=legsMissing?"무릎까지 보여야 세요 · 화면을 똑바로 세우거나 반 걸음 뒤로":"몸이 안 보여요 · 화면 안으로!";
+  // 유령과 경주
+  const inMain=G.el>=G.mainT0&&(s.ty==="rest"||s.ty==="work"),gh=ghostAt(G.el);
+  $("race").style.opacity=inMain||s.ty==="cool"?1:.45;
+  const fin=G.ghost?Math.max(G.ghost.dist||0,10):0,ref=Math.max(fin,G.dist,G.expTotal||1)*1.04;
+  $("trMe").style.left=clamp(G.dist/ref,0,1)*100+"%";$("trFill").style.width=clamp(G.dist/ref,0,1)*100+"%";
+  if(gh!=null){$("trGh").style.display="block";$("trGh").style.left=clamp(gh/ref,0,1)*100+"%";$("raceLb").textContent="👻 지난번 나";
+    const d=Math.round(G.dist-gh),el=$("raceDiff");el.className="diff "+(d>=0?"up":"dn");el.textContent=inMain||s.ty==="cool"?(d>=0?"+"+d+"m 앞서는 중":d+"m · 따라잡아요!"):"";
+    if(inMain&&s.ty==="work"){const lead=d>6?1:d<-6?-1:G.lead||0;if(lead!==G.lead&&G.lead&&!G.banner){if(lead>0){G.banner={t:"추월!",s:"지난번의 나를 앞질렀어요 👻",life:1.6,col:"#c6ff3d"};say("지난번의 나를 추월!");}else G.banner={t:"👻 추월 당함!",s:"지난번의 내가 앞서가요",life:1.4,col:"#ffd23d"};}G.lead=lead;}}
+  else{$("trGh").style.display="none";$("raceLb").textContent="오늘의 나";$("raceDiff").className="diff up";$("raceDiff").textContent=inMain?"첫 기록 만드는 중":"";}
+  $("trMe").innerHTML="🏃<small>나 "+Math.round(G.dist)+"m</small>";
+}
+function finish(part){
+  if(!G||G.over)return;G.over=1;keepAwake(0);hush();beat(0);
+  const mainSec=Math.max(0,G.el-G.mainT0),sec=Math.round(G.el);
+  if(part&&sec<60){G=null;camStop();show("home");return;}
+  while(G.curve.length&&G.curve.length<Math.floor(mainSec/5))G.curve.push(Math.round(G.dist));
+  const rec={game:"chase",t:Date.now(),d:dkey(),course:G.course,mode:"chase-"+G.mode,dmode:G.mode,lvl:G.lvl,sec,kcal:Math.round(G.kcal*10)/10,
+    dist:Math.round(G.dist),dmg:Math.round(G.dist),reps:{},obsOk:G.obsOk,obsN:G.obsN,perfect:G.perfect,bestPS:G.bestPS,crash:G.crash,caught:G.caught,fever:G.feverN,
+    escaped:G.escaped,maxRate:Math.round(G.maxRate*10)/10,mon:G.mon.sp.n,curve:G.curve,noCam:G.noCam?1:0};
+  if(part)rec.part=1;
+  for(const k in G.reps)if(G.reps[k])rec.reps[k]=G.reps[k];
+  // 내 달리기 속도 배우기 (다음번 괴물 속도에 반영)
+  if(!G.noCam&&G.runTime>=60){const ratio=(G.reps.run/G.runTime)/RUNR[G.mode][G.lvl];DB.chase.rates[G.mode]=clamp(lerp(DB.chase.rates[G.mode]||1,ratio,.3),.7,1.4);save();}
+  const prevStreak=streak().n;
+  const ok=addSession(rec);
+  const R={rec,ghost:G.ghost,best:G.best,prevStreak,ok};G=null;camStop();renderResult(R);
+}
+function renderResult(R){
+  const r=R.rec,gh=R.ghost,best=R.best;show("result");
+  const ents=[{who:"🏃",n:"오늘의 나",v:r.dist,me:1}];
+  if(gh)ents.push({who:"👻",n:"지난번의 나",v:gh.dist,d:gh.d});
+  if(best&&best!==gh)ents.push({who:"👑",n:"최고 기록의 나",v:best.dist,d:best.d});
+  else if(gh){const same=DB.sessions.filter(x=>isChase(x)&&x.course===r.course&&x.dmode===r.dmode&&!x.part&&x.t!==r.t&&x.t!==gh.t);const p=same[same.length-1];if(p)ents.push({who:"🕰",n:"그 전의 나",v:p.dist,d:p.d});}
+  ents.sort((a,b)=>b.v-a.v||(b.me?1:-1));
+  const order=ents.length===3?[1,0,2]:ents.length===2?[1,0]:[0],pc=["p1","p2","p3"];
+  $("podium").innerHTML=order.map(i=>{const e=ents[i];if(!e)return"";return `<div class="pd ${pc[i]}${e.me?" me":""}"><div class="who">${e.who}</div><div class="nm">${e.n}${e.d?"<br><small>"+e.d.slice(5).replace("-","/")+"</small>":""}</div><div class="sc">${e.v}<small>m</small></div><div class="blk">${i+1}</div></div>`;}).join("");
+  const rank=ents.findIndex(e=>e.me)+1,newBest=!best||r.dist>best.dist,beatGhost=gh&&r.dist>gh.dist;
+  $("rsK").textContent=r.part?"CHASE PAUSED":r.escaped?"ESCAPED":"CHASE OVER";
+  $("rsH").textContent=!gh&&!best?(r.escaped?"첫 탈출 성공!":"첫 추격 완료!"):newBest?"신기록! 가장 멀리 달아났어요 👑":beatGhost?"지난번의 나를 따돌렸다!":r.escaped?"탈출 성공!":"끝까지 달렸어요!";
+  $("rsP").textContent=(r.part?"중간에 끝냈지만 · ":r.escaped?"🚁 "+r.mon+"에게서 탈출 · ":r.mon+"에게 붙잡혔지만 · ")+(rank===1?"시상대 맨 위는 오늘의 나!":"다음엔 오늘의 내가 유령이 되어 기다려요 👻");
+  $("rsTime").textContent=fmt(r.sec);$("rsKcal").textContent="약 "+Math.round(r.kcal);const kg=DB.kg>=30?DB.kg:0;$("rsKcalS").textContent=kg?"몸무게 "+kg+"kg 기준":"몸무게를 넣으면 더 맞아요 (지금은 60kg 기준)";
+  $("rsK3").textContent="달아난 거리";$("rsHuntH").textContent="오늘의 추격";$("rsDmg").textContent=r.dist+"m";$("rsDmgS").innerHTML=gh?(r.dist>=gh.dist?`<span class="up">지난번보다 +${r.dist-gh.dist}m</span>`:`<span class="dn">지난번보다 ${r.dist-gh.dist}m</span>`):"다음번의 기준이 돼요";
+  const st=streak();$("rsStreak").textContent=st.n+"일";$("rsStreakS").textContent=!R.ok?"⚠ 기록을 저장하지 못했어요":st.n>R.prevStreak?"연속 기록 늘었어요 🔥":"오늘 기록 추가 ✓";
+  const ln=(a,b)=>`<div class="ln"><span>${a}</span><span>${b}</span></div>`;
+  const cmpN=(v,p,low)=>p==null?"":v===p?" <small>같음</small>":(v>p)!==!!low?` <span class="up">${low?"▼":"▲"} ${Math.abs(v-p)}</span>`:` <span class="dn">${low?"▲":"▼"} ${Math.abs(v-p)}</span>`;
+  const nm=k=>k==="run"?(r.dmode==="loud"?"🏃 제자리 뛰기 (걸음)":"🏃 빠른 무릎 올리기 (걸음)"):MV[k].ic+" "+MV[k].n;
+  const mk=Object.keys(MV).filter(k=>r.reps[k]||(gh&&gh.reps&&gh.reps[k]));
+  $("rsMoves").innerHTML=mk.length?mk.map(k=>ln(nm(k),"<b>"+(r.reps[k]||0)+"</b>회"+cmpN(r.reps[k]||0,gh&&gh.reps?gh.reps[k]||0:null))).join(""):ln("세어진 동작이 없어요","");
+  $("rsHunt").innerHTML=ln("🚧 장애물 통과","<b>"+r.obsOk+"</b> / "+r.obsN+cmpN(r.obsOk,gh?gh.obsOk:null))+ln("✨ 퍼펙트","<b>"+r.perfect+"</b>"+(r.bestPS>=3?" <small>(최고 "+r.bestPS+"연속)</small>":"")+cmpN(r.perfect,gh?gh.perfect:null))+
+    ln("😱 붙잡힘","<b>"+r.caught+"</b>번"+cmpN(r.caught,gh?gh.caught:null,1))+ln("🌈 피버 타임 · ⚡ 최고 속도","<b>"+r.fever+"</b>번 · <b>"+r.maxRate+"</b> 걸음/초")+
+    ln("🚪 최종 탈출",r.escaped?"<b class='up'>성공</b>":r.part?"<small>못 감</small>":"<span class='dn'>붙잡힘</span>")+(r.noCam?ln("📷 캠 없이 타이머로 함","횟수는 자동"):"");
+  if(rank===1||r.escaped){confetti();SFX.win();say($("rsH").textContent);}
+}
+return{start,tick,draw:drawArena,hud,finish,enterSeg,spawnObs,OBS,SETUP,plan:planText,homeInfo,drawCard,drawRunner,
+  beatKind:()=>{const s=seg();return s&&s.ty==="work"?((s.fin&&G.sprint)||G.gap<12?"hot":"run"):null;},
+  camCol:()=>{const s=seg();return s&&s.ty==="work"?(G.obs&&!G.obs.done?MV[G.obs.mv].col:MV.run.col):"#39e0ff";}};
+})();
+
+/* ───────── 공통: 시작·결과·멈춤·큰 고리 ───────── */
+function startGame(o){const M=GM();document.body.classList.toggle("g-chase",M===CHASE);$("mc").classList.remove("obs");$("mCombo").textContent="";$("mFb").textContent="";
+  $("trMe").textContent=M===CHASE?"🏃":"🔥";M.start(o||{});}
 let cfRaf=0;
 function confetti(){const cv=$("confetti"),g=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;const cols=["#ffd23d","#ff4fa3","#3ee6ff","#b6ff3b","#8b6bff","#fff"];
   const ps=[];for(let i=0;i<220;i++)ps.push({x:Math.random()*cv.width,y:-Math.random()*cv.height,vx:(Math.random()-.5)*2,vy:2+Math.random()*4,r:Math.random()*7,a:Math.random()*7,va:(Math.random()-.5)*.3,c:pick(cols),w:6+Math.random()*8,h:4+Math.random()*6});
@@ -1048,9 +1662,10 @@ function confetti(){const cv=$("confetti"),g=cv.getContext("2d");cv.width=innerW
 $("rsHome").onclick=()=>show("home");$("rsRec").onclick=()=>show("records");
 
 /* 멈춤·그만 */
-function pause(on){if(!G)return;G.paused=on;$("pauseOv").classList.toggle("on",!!on);if(on){hush();}}
+function pause(on){if(!G)return;G.paused=on;$("pauseOv").classList.toggle("on",!!on);
+  $("pauseMsg").textContent=G.game==="chase"?"괴물도 같이 멈췄어요. 숨 고르고 준비되면 계속해요":"숨 고르고 준비되면 계속해요";if(on){hush();}}
 $("pPause").onclick=()=>pause(1);$("resume").onclick=()=>{arm();pause(0);};
-$("endNow").onclick=()=>{pause(0);finish(1);};
+$("endNow").onclick=()=>{pause(0);if(G)(G.game==="chase"?CHASE:RAID).finish(1);};
 $("pQuit").onclick=()=>pause(1);
 addEventListener("keydown",e=>{if(showing==="play"&&G&&(e.code==="Space"||e.key==="Escape")){e.preventDefault();pause(!G.paused);}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.paused)pause(1);});
@@ -1063,20 +1678,24 @@ function loop(now){
   if(showing==="check"||showing==="play")detect(now);
   if(showing==="check"||showing==="play")features(now);
   if(showing==="check")checkTick(now);
-  if(showing==="play"&&G){
+  if(showing==="home"){CHASE.drawCard($("mcChase"));RAID.drawCard($("mcRaid"));}
+  if(showing==="play"&&G){const M=G.game==="chase"?CHASE:RAID;
     let dt=G.paused?0:rdt*speed;
-    while(dt>0&&G&&!G.over){const st=Math.min(dt,.1);tick(st,now);dt-=st;}
-    if(G&&!G.over){const s=seg();beat(!G.paused&&s&&s.ty==="work",s&&s.boss);drawArena(now,G.paused?0:rdt*Math.min(speed,3));hud(now);
-      const s2=seg();drawCam($("plCv"),s2&&s2.ty==="work"?MV[s2.mv].col:"#3ee6ff",now);}
+    while(dt>0&&G&&!G.over){const st=Math.min(dt,.1);M.tick(st,now);dt-=st;}
+    if(G&&!G.over){const bk=M.beatKind();beat(!G.paused&&!!bk,bk);M.draw(now,G.paused?0:rdt*Math.min(speed,3));M.hud(now);drawCam($("plCv"),M.camCol(),now);}
   }
   requestAnimationFrame(loop);
 }
+// 예전 2편 주소(chase.html → ?game=chase)로 오면 체이스를 골라 둠
+try{const q=new URLSearchParams(location.search).get("game");if(q==="chase"||q==="raid"){DB.set.game=q;save();history.replaceState(null,"",location.pathname);}}catch(e){}
 requestAnimationFrame(loop);
 renderHome();
 
 /* 점검용 (시험할 때만 씀) */
-window.__hf={get G(){return G;},get DB(){return DB;},CAL,F,L,MV,set fake(f){fakeFn=f;},set speed(v){speed=v;},get speed(){return speed;},startGame,enterSeg,finish,show,stepCtr,mkCtr,features,onLm,get showing(){return showing;},
-  set AR(v){AR=v;},reload(){DB=load();renderHome();},drawFig,FIG,HOLD};
+window.__hf=window.__hc={get G(){return G;},get DB(){return DB;},CAL,F,L,MV,set fake(f){fakeFn=f;},set speed(v){speed=v;},get speed(){return speed;},set clock(f){clockFn=f;},
+  startGame,show,stepCtr,mkCtr,features,onLm,get showing(){return showing;},set AR(v){AR=v;},reload(){DB=load();renderHome();},
+  enterSeg(i){(G.game==="chase"?CHASE:RAID).enterSeg(i);},spawnObs:(k,s)=>CHASE.spawnObs(k,s),OBS:CHASE.OBS,HF:()=>DB,drawFig,FIG,HOLD,figBox,RAID,CHASE,drawRunner:CHASE.drawRunner,
+  setGame(g){DB.set.game=g;save();renderHome();}};
 })();
 </script>
 </body>
