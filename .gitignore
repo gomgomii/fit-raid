@@ -2,4 +2,9 @@
 *
 !index.html
 !chase.html
+!run.html
+!run.js
+!run-world.js
+!run-music.js
+!run-body.js
 !.gitignore

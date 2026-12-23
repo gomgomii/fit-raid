@@ -209,6 +209,8 @@ input[type=number]{width:110px;padding:11px 12px;border-radius:12px;border:1.5px
 #home .bars{height:96px}
 @media (max-width:900px){#home .grid>.setup{order:-1}}
 @media (min-width:901px) and (max-height:980px){.mode{height:134px}.mode .mt b{font-size:30px}.mode .mt i{margin-top:5px}#home .bars{height:80px}}
+.povgo{display:flex;align-items:center;gap:18px;margin-bottom:16px;padding:16px 24px;border-radius:22px;background:#ffd23d;color:#2a1600;text-decoration:none;font-weight:800;font-size:17px}
+.povgo b{font-family:var(--hd);font-weight:400;font-size:38px;line-height:1}.povgo em{font-style:normal;margin-left:auto;font-family:var(--hd);font-size:22px;white-space:nowrap}
 /* 체이스 모습 (빨강·라임) */
 body.g-chase{--lime:#c6ff3d;--red:#ff3b4f;--cyan:#39e0ff;--violet:#9b7bff;--orange:#ff8a3d;background:radial-gradient(1100px 650px at 88% -12%,#4a0f22 0%,transparent 60%),radial-gradient(1000px 700px at -12% 112%,#0b3a2a 0%,transparent 55%),#070912}
 body.g-chase .go{background:linear-gradient(100deg,var(--lime),var(--amber) 50%,var(--red));color:#170a0a;box-shadow:0 10px 40px rgba(255,59,79,.35),0 0 0 2px rgba(255,255,255,.25) inset}
@@ -233,6 +235,7 @@ body.g-chase .track .fill{background:linear-gradient(90deg,var(--lime),var(--amb
     <div class="logo">핏 레이드<em>HOME FIT · 집에서 몸 게임</em></div>
     <div class="ask"><small>TODAY</small>오늘 뭐 할까?</div>
   </div>
+  <a class="povgo" href="run.html"><b>핏 런</b><span>내 눈으로 달리는 3D 판 · 장애물이 달려와요</span><em>달리러 가기</em></a>
   <div class="modes">
     <button class="mode chase" data-g="chase"><canvas id="mcChase"></canvas><div class="mt"><b>🏃 체이스</b><span>땀 빼는 날 · 괴물에게서 달아나기</span><br><i id="mcChaseI"></i></div><div class="ck">오늘은 이거 ✓</div></button>
     <button class="mode raid" data-g="raid"><canvas id="mcRaid"></canvas><div class="mt"><b>⚔️ 레이드</b><span>힘 기르는 날 · 온몸 근력으로 보스 사냥</span><br><i id="mcRaidI"></i></div><div class="ck">오늘은 이거 ✓</div></button>
@@ -788,9 +791,9 @@ const TITLES=["새싹 헌터","견습 헌터","정식 헌터","베테랑 헌터"
 function hunter(){const tot=DB.sessions.reduce((a,s)=>a+(s.dmg||0),0),lv=Math.floor(Math.sqrt(tot/400))+1,next=Math.pow(lv,2)*400;return{lv,title:TITLES[Math.min(TITLES.length-1,Math.floor((lv-1)/3))],tot,next};}
 const GM=()=>DB.set.game==="chase"?CHASE:RAID;
 const curSet=()=>DB.set.game==="chase"?DB.chase.set:DB.set;
-function gameTag(s){return s.game==="chase"?"🏃 체이스":s.game==="raid"?"⚔️ 레이드":"⚔️ 레이드 (예전 동작)";}
+function gameTag(s){return s.game==="pov"?"핏 런":s.game==="chase"?"🏃 체이스":s.game==="raid"?"⚔️ 레이드":"⚔️ 레이드 (예전 동작)";}
 function recLine(s){const ch=isChase(s);
-  return `<div class="it"><div><b>${esc(String(s.d||"").slice(5).replace("-","/"))}</b><br><small>${gameTag(s)} · ${s.course}분 · ${(ch?s.dmode:s.mode)==="loud"?"신나게":"조용히"}</small></div><div>${ch?`🏃 <b>${Math.round(s.dist||0)}m</b>`:`공격력 <b>${Math.round(s.dmg||0)}</b>`}${!ch&&s.form?` · 자세 ${s.form}점`:""} · 약 ${Math.round(s.kcal||0)} kcal${s.boss?'<span class="tag w">보스 격파</span>':""}${ch&&s.escaped?'<span class="tag w">탈출</span>':""}${s.part?'<span class="tag">중간에 끝냄</span>':""}</div><div><small>${fmt(s.sec||0)}</small></div></div>`;}
+  return `<div class="it"><div><b>${esc(String(s.d||"").slice(5).replace("-","/"))}</b><br><small>${gameTag(s)} · ${s.course}분 · ${(s.dmode||s.mode)==="loud"?"신나게":"조용히"}</small></div><div>${s.game==="pov"?`<b>${(s.score||0).toLocaleString()}</b>점 · 최고 ${s.combo||0}연속`:ch?`🏃 <b>${Math.round(s.dist||0)}m</b>`:`공격력 <b>${Math.round(s.dmg||0)}</b>`}${!ch&&s.form?` · 자세 ${s.form}점`:""} · 약 ${Math.round(s.kcal||0)} kcal${s.boss?'<span class="tag w">보스 격파</span>':""}${ch&&s.escaped?'<span class="tag w">탈출</span>':""}${s.part?'<span class="tag">중간에 끝냄</span>':""}</div><div><small>${fmt(s.sec||0)}</small></div></div>`;}
 function renderHome(){
   const M=GM(),S=curSet(),info=M.homeInfo();
   document.body.classList.toggle("g-chase",M===CHASE);
