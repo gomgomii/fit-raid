@@ -532,9 +532,9 @@ const fiF=`uniform sampler2D m,a,b;uniform float bk,sp,fl;
   c+=(texture2D(a,v).rgb*.5+texture2D(b,v).rgb*.75)*bk;c+=fl*vec3(1.,.95,.82);
   float vg=1.-smoothstep(.3,.95,length(q*vec2(1.,.86)));c*=mix(.66,1.,vg);
   float st=.76;float x=max(max(c.r,max(c.g,c.b)),.0001),d=1.-st,y=max(x,st),np=mix(x,1.-d*d/(y+d-st),step(st,x));c*=np/x;c=mix(c,vec3(np),1.-1./(.15*(x-np)+1.));
-  c=mix(vec3(dot(c,vec3(.2,.7,.1))),c,1.1);c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));
+  c=mix(vec3(dot(c,vec3(.2,.7,.1))),c,1.1);c=max(c,0.);vec3 s1=sqrt(c),s2=sqrt(s1),s3=sqrt(s2);c=max(.585122381*s1+.783140355*s2-.368262736*s3,0.);
   c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;gl_FragColor=vec4(c,1.);}`;
-/* 인텔 칩에서 조건문이 든 셰이더가 잘못 옮겨진 적이 있어(2026-12-25), 갈래 없이 두 벌로 둠 */
+/* 인텔 칩이 유니폼 값이 0일 때 이 셰이더의 pow를 잘못 옮겨 색이 뒤집힌 적이 있어(2026-12-25), 갈래도 pow도 쓰지 않음. 고치면 tools/color.mjs로 확인 */
 const fiU={m:{value:null},a:{value:null},b:{value:null},bk:{value:1},sp:{value:0},fl:{value:0}},fiM=post_(fiU,fiF),fiB=post_(fiU,"\n#define BLUR\n"+fiF);
 /* 화질 단계: 노트북 힘에 맞춰 저절로 오르내림 */
 const QL=[{h:480,ms:0,bl:0,sh:0,fur:5},{h:576,ms:2,bl:1,sh:0,fur:6},{h:648,ms:4,bl:1,sh:1,fur:7},{h:720,ms:4,bl:1,sh:1,fur:9},{h:1080,ms:4,bl:1,sh:1,fur:12}];let ql=clamp(LS.get("q",3),0,4);
@@ -732,11 +732,12 @@ function adapt(raw){if(raw>.25||document.hidden||Q.get("q")){fA=fN=0;return;}fA+
   if(m>.0305&&ql>0){qMax=ql-1;ql--;good=0;hush=2;LS.set("q",ql);size();}else if(m<.0178&&ql<qMax){if(++good>5){good=0;ql++;hush=2;LS.set("q",ql);size();}}else good=0;}
 if(Q.get("q")){ql=clamp(+Q.get("q"),0,4);size();}
 function step(dt,now){pose(dt,now);scene(dt,now);}
-let still=false;function frame(now){requestAnimationFrame(frame);if(still){last=now;return;}const raw=(now-last)/1000;last=now;const dt=Math.min(.05,raw);adapt(raw);
+let still=false,late=0;function frame(now){requestAnimationFrame(frame);if(still){last=now;return;}const raw=(now-last)/1000;last=now;const dt=Math.min(.05,raw);adapt(raw);
   if(G&&!G.over&&!G.paused){for(let i=0;i<speed&&G&&!G.over;i++)tick(dt);if(G&&!G.over)hud();}
   if(!(G&&G.paused)){step(dt,now/1000);}
   music();draw();
-  if(link&&G&&!G.over&&!G.paused&&performance.now()-link.last>4500)pause(true,"핸드폰을 찾고 있어요");}
+  // 컴퓨터가 잠깐 멈칫한 것과 진짜 끊김을 가림: 화면이 도는 동안에도 1.2초 더 소식이 없어야 멈춤
+  late=link&&G&&!G.over&&!G.paused&&performance.now()-link.last>4500?late+dt:0;if(late>1.2){late=0;pause(true,"핸드폰을 찾고 있어요");}}
 /* ── 핸드폰 받기 ── */
   function onMsg(o){if(o.l){if(G)G.lift=clamp(o.y,0,1);return;}if(o.e)input(o.e,o.p);
     if(o.a!=null&&G){G.mul=clamp(G.mul+o.a*.06,.8,1.25);if(o.a<0&&G.seg.ty==="tea")G.seg.dur+=10;pop(o.a>0?"조금 더 신나게!":o.a<0?"조금 천천히 가요":"딱 좋아요!");}
@@ -764,7 +765,7 @@ addEventListener("keydown",e=>{if(!G||G.over)return;const k=e.key;if(k==="Escape
   if(k==="ArrowRight"||k==="ArrowLeft"){if(!e.repeat)input("s",6);}else if(e.repeat)return;else if(k==="s"||k==="S"||k==="ㄴ")input("w",20);else if(k==="ArrowDown")input("d");else if(k===" "){e.preventDefault();input("c",20);}});
 addEventListener("keyup",e=>{if(e.key==="ArrowDown")input("u");});
 let wl;document.addEventListener("visibilitychange",()=>{if(document.hidden)pause(true);});const wake=async()=>{try{wl=await navigator.wakeLock.request("screen");}catch(e){}};addEventListener("pointerdown",wake);
-window.__dal={sim(sec,dt){flush();for(let t=0;t<sec&&G&&!G.over;t+=dt){tick(dt);flush();}},see(sec){flush();$("wipe").classList.remove("go");camCut=true;for(let t=0;t<sec;t+=1/30){if(G&&!G.over&&!G.paused)tick(1/30);if(G&&!G.over)hud();step(1/30,(last+=33)/1000);}draw();},see2(sec){for(let t=0;t<sec;t+=1/60){if(G&&!G.over)tick(1/60);if(G&&!G.over)hud();step(1/60,(last+=16)/1000);}draw();},get G(){return G;},get link(){return link;},get code(){return code;},get view(){return view;},get ql(){return ql;},set still(v){still=v;},set ql(v){ql=v;size();},S,B,U,cam,rt,b1,b4,fiM,skyM,sc,sky,pts,draw,start,input,pause,finish,R,set speed(v){speed=v;},set auto(f){auto=f;},goto(i){G.i=i-1;next();flush();},get pos(){return pos;}};
+window.__dal={sim(sec,dt){flush();for(let t=0;t<sec&&G&&!G.over;t+=dt){tick(dt);flush();}},see(sec){flush();$("wipe").classList.remove("go");camCut=true;for(let t=0;t<sec;t+=1/30){if(G&&!G.over&&!G.paused)tick(1/30);if(G&&!G.over)hud();step(1/30,(last+=33)/1000);}draw();},see2(sec){for(let t=0;t<sec;t+=1/60){if(G&&!G.over)tick(1/60);if(G&&!G.over)hud();step(1/60,(last+=16)/1000);}draw();},get G(){return G;},get link(){return link;},get code(){return code;},get view(){return view;},get fl(){return flash;},set fl(v){flash=v;},get ql(){return ql;},set still(v){still=v;},set ql(v){ql=v;size();},S,B,U,cam,rt,b1,b4,fiM,fiB,skyM,sc,sky,pts,draw,start,input,pause,finish,R,set speed(v){speed=v;},set auto(f){auto=f;},goto(i){G.i=i-1;next();flush();},get pos(){return pos;}};
 performance.mark("ready");requestAnimationFrame(t=>{frame(t);performance.mark("drawn");$("tv").classList.remove("ld");});
 }
 try{document.fonts.load('40px "Bagel Fat One"',[...new Set(document.documentElement.innerHTML.match(/[가-힣]/g))].join(""));}catch(e){}
