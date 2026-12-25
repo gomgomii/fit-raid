@@ -130,6 +130,9 @@ button:focus-visible{outline:calc(var(--u)*.5) solid #fff;outline-offset:calc(va
 #over .hs{display:grid;grid-template-columns:repeat(6,calc(var(--u)*8.4));gap:calc(var(--u)*1);margin:calc(var(--u)*2.6) 0 calc(var(--u)*1.6)}#over .hs i{--rf:#c3b48e;--wl:#e2d3ab;--wd:#cdbb8f}#over .hs i.on{--rf:#23305f;--wl:#fff;--wd:#ffb23e}#over .hs i.new{animation:bp .5s .5s 3}
 #over .nn{margin-bottom:calc(var(--u)*2.6)}#over .tot{font-size:calc(var(--u)*12)}
 #ph .hz{writing-mode:horizontal-tb}
+.ver{display:block;font-size:13px;opacity:.55;margin-top:8px}
+#ph .cd{font-family:var(--hd);font-size:min(60vw,46vh);line-height:1}
+#oops{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#fff;color:#b3261e;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -145,11 +148,11 @@ button:focus-visible{outline:calc(var(--u)*.5) solid #fff;outline-offset:calc(va
     <button id="bSnd"></button>
     <div id="join" class="disc lft" hidden>
       <h2>핸드폰이 달등이 돼요</h2>
-      <div class="q"><div id="qr"></div><ol><li><i>1</i>카메라로 QR을 찍어요</li><li><i>2</i>「준비됐어요」를 눌러요</li><li><i>3</i>「출발!」을 누르고 꼭 쥐어요</li></ol></div>
+      <div class="q"><div id="qr"></div><ol><li><i>1</i>카메라로 QR을 찍어요</li><li><i>2</i>「준비됐어요」를 눌러요</li><li><i>3</i>꼭 쥐면 셋을 세고 출발해요</li></ol></div>
       <p>번호<span id="code"></span></p>
       <p id="jst">핸드폰을 기다리고 있어요</p>
       <button class="btn" id="bGo" hidden>출발!</button>
-      <button class="lk" id="bBack">처음으로</button>
+      <button class="lk" id="bBack">처음으로</button><small class="ver">12월 26일 판</small>
     </div>
   </div>
   <div id="hud" class="layer" hidden>
@@ -163,7 +166,7 @@ button:focus-visible{outline:calc(var(--u)*.5) solid #fff;outline-offset:calc(va
 </div>
 <div id="ph" class="layer" hidden></div>
 <script>
-/* 달토끼 달리기 3판 맛보기 — 핸드폰이 달등, 움직인 만큼 마을에 불이 켜지는 게임. 한 파일: 주소 뒤에 #p=번호가 있으면 핸드폰, 없으면 TV 화면.
+/* 달토끼 달리기 3판 맛보기 — 핸드폰이 달등, 움직인 만큼 마을에 불이 켜지는 게임. 한 파일: 주소 뒤에 ?p=번호가 있으면 핸드폰, 없으면 TV 화면.
    움직임 값은 핸드폰 안에서 '걸음·휘두름·앉았다 일어남'으로 바뀌어 그 신호만 TV로 간다(가능하면 두 기기가 직접, 안 되면 서버를 거쳐).
    이 파일은 src/build.py가 묶은 것. 고칠 때는 src/의 조각을 고치고 다시 묶는다. */
 "use strict";
@@ -224,7 +227,7 @@ async function mkSig(code){
 const RTC={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
 const gathered=pc=>new Promise(ok=>{if(pc.iceGatheringState==="complete")return ok();const t=setTimeout(ok,1800);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);ok();}});});
 function mkLink(sig,sid,me,onMsg){ // me: 보내는 쪽 이름 u(핸드폰) / d(TV)
-  const L={dc:null,direct:false,lost:false,last:performance.now(),send(o){if(L.lost&&!L.direct)return;const s=JSON.stringify(o);if(L.dc&&L.dc.readyState==="open"){try{L.dc.send(s);return;}catch(e){}}if(!o.l)sig.push(me+"/"+sid,s);}};
+  const L={dc:null,direct:false,lost:false,last:performance.now(),send(o,both){if(L.lost&&!L.direct&&!both)return;const s=JSON.stringify(o);if(L.dc&&L.dc.readyState==="open"){try{L.dc.send(s);if(!both)return;}catch(e){}}if(!o.l)sig.push(me+"/"+sid,s);}};
   const got=s=>{L.last=performance.now();let o;try{o=JSON.parse(s);}catch(e){return;}onMsg(o);};
   sig.on((me==="u"?"d":"u")+"/"+sid,(k,v,rm)=>{got(v);rm&&rm();});
   L.use=dc=>{L.dc=dc;dc.onopen=()=>{L.direct=true;};dc.onclose=()=>{L.direct=false;};dc.onmessage=e=>got(e.data);};
@@ -262,43 +265,54 @@ async function phone(code){
   const el=$("ph");el.hidden=false;
   const CT={run:["run","달려요","달릴수록 빛이 넓어져요","#1b2a78"],swing:["swing","휘둘러!","한 손으로 크게","#f9432c"],squat:["squat","숙여!","앉았다 일어나요","#6a35e8"],sled:["sled","핸들이에요","가로로 두 손, 기울이면 돌아요","#0e7c86"],cast:["cast","던져요!","크게 한 번 휘둘러요","#f9432c"],feel:["feel","쉿…","크게 떨리면 휘둘러요","#120d3a"],reel:["run","당겨요!","제자리에서 빨리 달려요","#f9432c"],lift:["lift","높이 들어요","이 화면을 집 쪽으로, 가만히","#fff1cf"],rest:["rest","잘했어요","천천히 들이쉬고 내쉬어요","#11806f"],wait:["rest","이어졌어요!","출발을 누르고 꼭 쥐어요","#0b1440"],pause:["rest","멈췄어요","준비되면 눌러요","#0b1440"],done:["breath","불을 켰어요!","물 한 잔 마셔요","#fff1cf"]};
   const dye=c=>{el.style.setProperty("--c",c);el.classList.toggle("lite",c==="#fff1cf");};
-  const intro=(msg,busy)=>{dye("#0b1440");el.innerHTML=`<div class="c">${fig("swing")}<h2>이 핸드폰이<br>곰곰이의 달등이에요</h2><ul><li>손목 끈을 걸거나 꼭 쥐어요</li><li>TV와 사람에게서 두 걸음 떨어져요</li><li>어지럽거나 아프면 바로 멈춰요</li></ul></div><button class="btn" id="ok"${busy?" disabled":""}>${busy||"준비됐어요"}</button><p class="st" style="margin-top:18px">${msg||""}</p>`;$("ok").onclick=begin;};
+  const intro=(msg,busy)=>{dye("#0b1440");el.innerHTML=`<div class="c">${fig("swing")}<h2>이 핸드폰이<br>곰곰이의 달등이에요</h2><ul><li>손목 끈을 걸거나 꼭 쥐어요</li><li>TV와 사람에게서 두 걸음 떨어져요</li><li>어지럽거나 아프면 바로 멈춰요</li></ul></div><button class="btn" id="ok"${busy?" disabled":""}>${busy||"준비됐어요"}</button><p class="st" id="ist" style="margin-top:18px">${msg||MSG[find]}</p><small class="ver">12월 26일 판</small>`;$("ok").onclick=begin;};
   let link=null,det=null,ctx="wait",ask=false,sig=null,seen=0,lastL=0,vibOff=false,started=false,t0=0,awake=false;
   const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
-  function draw(){const c=CT[ctx]||CT.wait,lt=c[3]==="#fff1cf";dye(c[3]);
-    el.innerHTML=`<p class="st" id="cs"></p><div class="c">${ask?"":fig(c[0],lt?{c:"#141b4d",d:"rgba(20,27,77,.45)"}:{})+`<div class="lb">${c[1]}</div><div class="gr">${c[2]}</div>`}${ask?`<div class="ask"><p>지금 숨이 어때요?</p><button class="btn w" data-a="1">아직 쌩쌩해요</button><button class="btn w" data-a="0">말은 할 수 있어요</button><button class="btn w" data-a="-1">너무 힘들어요</button></div>`:""}</div>${ctx==="pause"?`<div class="ask"><button class="btn" data-r="1">이어서 가기</button><button class="btn w" data-r="0">여기까지 할래요</button></div>`:""}${ctx==="wait"?`<button class="btn" id="go">출발!</button>`:""}${ctx==="pause"||ctx==="done"||ctx==="wait"?"":`<button id="hold"><i></i><span>길게 눌러서 멈추기</span></button>`}`;
+  function draw(note){const c=CT[ctx]||CT.wait,lt=c[3]==="#fff1cf";dye(c[3]);
+    el.innerHTML=`<p class="st" id="cs"></p><div class="c">${ask?"":fig(c[0],lt?{c:"#141b4d",d:"rgba(20,27,77,.45)"}:{})+`<div class="lb">${c[1]}</div><div class="gr">${note||c[2]}</div>`}${ask?`<div class="ask"><p>지금 숨이 어때요?</p><button class="btn w" data-a="1">아직 쌩쌩해요</button><button class="btn w" data-a="0">말은 할 수 있어요</button><button class="btn w" data-a="-1">너무 힘들어요</button></div>`:""}</div>${ctx==="pause"?`<div class="ask"><button class="btn" data-r="1">이어서 가기</button><button class="btn w" data-r="0">여기까지 할래요</button></div>`:""}${ctx==="wait"?`<button class="btn" id="go">출발!</button>`:""}${ctx==="pause"||ctx==="done"||ctx==="wait"?"":`<button id="hold"><i></i><span>길게 눌러서 멈추기</span></button>`}`;
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{link.send({a:+b.dataset.a});ask=false;buzz(30);draw();});
-    el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>link.send({r:+b.dataset.r}));
-    if($("go"))$("go").onclick=()=>{buzz(30);link.send({go:1});};
+    el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>link.send({r:+b.dataset.r},1));
+    if($("go"))$("go").onclick=launch;
     const h=$("hold");if(h){let t=0;const dn=e=>{e.preventDefault();h.classList.add("d");t=setTimeout(()=>{buzz(60);link.send({x:1});},700);},up=()=>{h.classList.remove("d");clearTimeout(t);};h.onpointerdown=dn;h.onpointerup=h.onpointerleave=h.onpointercancel=up;}
     stat();}
   function stat(){const c=$("cs");if(c)c.textContent=link&&link.lost?"큰 화면과 끊겼어요. QR을 다시 찍어 주세요":!seen&&started?(performance.now()-t0>5000?"움직임이 안 잡혀요. 이 주소를 크롬으로 열어 주세요":"움직임 센서를 기다리는 중"):link&&link.direct?"TV와 바로 이어졌어요":link?"TV와 이어졌어요 (인터넷을 거쳐서)":"";}
   function onMsg(o){
-    if(o.ctx&&(o.ctx!==ctx)){ctx=o.ctx;ask=!!o.ask;det.set(ctx);cal=null;still=0;if(!/run|wait|feel|sled/.test(ctx))buzz(35);draw();}
+    if(o.ctx&&(o.ctx!==ctx)){ctx=o.ctx;ask=!!o.ask;det.set(ctx);cal=null;still=0;if(!started)return;if(!/run|wait|feel|sled/.test(ctx))buzz(35);draw();}
     if(o.b)buzz(o.b);if(o.s)ping(o.s);
   }
-  async function begin(){
-    // 누르자마자 글이 바뀌고, 무엇이든 대답이 없으면 기다리다 말고 다시 누를 수 있게 함(12-25: 전체 화면이 대답 없어 멈춰 있던 것)
-    const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("대답 없음")),ms))]);
-    try{pac=pac||new(window.AudioContext||window.webkitAudioContext)();pac.resume();}catch(e){}
-    buzz(30);intro("움직임 센서를 물어보면 허락을 눌러 주세요","잇는 중이에요");
-    try{const f=document.documentElement.requestFullscreen;if(f)f.call(document.documentElement).catch(()=>{});}catch(e){}
-    try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){const r=await within(DeviceMotionEvent.requestPermission(),20000);if(r!=="granted"){intro("움직임 센서를 허락해야 달등이 될 수 있어요. 다시 눌러 주세요.");return;}if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await within(DeviceOrientationEvent.requestPermission(),4000);}}catch(e){}
-    wake();if(!awake){awake=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake();});}
-    intro("큰 화면을 찾고 있어요","잇는 중이에요");
-    try{sig=await within(mkSig(code),12000);if(!await within(sig.exists(),10000)){intro("번호가 맞지 않거나 큰 화면이 닫혔어요. QR을 다시 찍어 주세요.");return;}}catch(e){intro("인터넷에 닿지 못했어요. 와이파이를 보고 다시 눌러 주세요.");return;}
-    det=mkDet((k,p)=>{
-      if(k==="w"&&/swing|cast/.test(ctx))buzz(32);if(k==="w"&&ctx==="feel"&&performance.now()<mute)return;
-      if(k==="c")buzz(45);if(k==="u")buzz([20,40,40]);
-      link.send({e:k,p:Math.round(p*10)/10});});
-    const sid=Math.random().toString(36).slice(2,9);link=mkLink(sig,sid,"u",onMsg);
-    sig.leave(sid);sig.put("o/"+sid+"/hi",1);sensors();started=true;t0=performance.now();draw();
+  // ── 잇기: 페이지가 열리자마자 큰 화면을 찾아 둠. 「준비됐어요」는 인터넷을 기다리지 않고 바로 셋을 셈(12-26)
+  const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("대답 없음")),ms))]);
+  let find="go",want=false,cd=0,sens=false;
+  const MSG={go:"큰 화면을 찾고 있어요",ok:"큰 화면을 찾았어요. 눌러 주세요",no:"이 번호의 큰 화면이 없어요. 큰 화면에서 「핸드폰 잇기」를 누르고 QR을 다시 찍어 주세요",net:"인터넷에 닿지 못했어요. 와이파이를 봐 주세요. 계속 찾고 있어요"};
+  const say=()=>{const e=$("ist");if(e)e.textContent=MSG[find];};
+  function setFind(k){find=k;if(started){stat();return;}if(want){if(k==="ok")go321();else if(k!=="go"){want=false;intro();}}say();}
+  async function seek(){setFind("go");
+    try{sig=sig||await within(mkSig(code),12000);if(!await within(sig.exists(),10000)){setFind("no");setTimeout(seek,4000);return;}}catch(e){setFind("net");setTimeout(seek,4000);return;}
+    const sid=Math.random().toString(36).slice(2,9);link=mkLink(sig,sid,"u",onMsg);sig.leave(sid);sig.put("o/"+sid+"/hi",1);setFind("ok");
+    setInterval(()=>{const L=link,lost=performance.now()-L.last>9000;if(lost!==L.lost){L.lost=lost;if(!lost)say();}if(lost&&$("ist"))$("ist").textContent="큰 화면과 끊겼어요. QR을 다시 찍어 주세요";L.send({h:started?(seen?1:0):2},lost);stat();},1000);
     try{const pc=new RTCPeerConnection(RTC);link.use(pc.createDataChannel("d"));link.pc=pc;
       sig.on("a/"+sid,async(k,v)=>{try{await pc.setRemoteDescription(JSON.parse(v));}catch(e){}});
       await pc.setLocalDescription(await pc.createOffer());await gathered(pc);sig.put("f/"+sid+"/o",JSON.stringify(pc.localDescription));
     }catch(e){}
-    setInterval(()=>{if(performance.now()-link.last>9000){if(!link.lost){link.lost=true;sig.clean(sid);}stat();return;}link.lost=false;link.send({h:seen?1:0});stat();},1000);
   }
+  async function begin(){
+    try{pac=pac||new(window.AudioContext||window.webkitAudioContext)();pac.resume().catch(()=>{});}catch(e){}
+    buzz(30);intro("움직임 센서를 물어보면 허락을 눌러 주세요","눌렀어요!");
+    try{const f=document.documentElement.requestFullscreen;if(f)f.call(document.documentElement).catch(()=>{});}catch(e){}
+    try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){const r=await within(DeviceMotionEvent.requestPermission(),20000);if(r!=="granted"){intro("움직임 센서를 허락해야 달등이 될 수 있어요. 다시 눌러 주세요.");return;}if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await within(DeviceOrientationEvent.requestPermission(),4000);}}catch(e){}
+    wake();if(!awake){awake=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake();});}
+    if(!sens){sens=true;sensors();}
+    if(find==="ok")go321();else{want=true;intro(MSG[find],"큰 화면을 찾는 중");}
+  }
+  // 셋을 세고 출발. 움직임이 안 잡히거나 큰 화면이 대답하지 않으면 까닭을 말함
+  function go321(){want=false;if(!started){started=true;t0=performance.now();}if(ctx!=="wait"){draw();return;}if(cd)return;let n=3;
+    const tick=()=>{if(ctx!=="wait"){cd=0;return;}
+      if(n>0){el.innerHTML=`<p class="st" id="cs"></p><div class="c"><div class="cd">${n}</div><div class="gr">핸드폰을 꼭 쥐어요</div></div>`;buzz(40);ping("tick");n--;cd=setTimeout(tick,900);return;}
+      cd=0;if(!seen){draw("움직임이 안 잡혀요. 이 주소를 크롬으로 열어 주세요");return;}launch();};tick();}
+  function launch(){buzz(60);link.send({go:1},1);draw("출발! 큰 화면을 보세요");setTimeout(()=>{if(ctx==="wait")draw("큰 화면이 대답하지 않아요. 큰 화면을 새로고침하고 QR을 다시 찍어 주세요");},5000);}
+  const oops=m=>{const t=String(m||"").slice(0,90);if(!t)return;let e=$("oops");if(!e){e=document.createElement("p");e.id="oops";document.body.append(e);}e.textContent="문제가 생겼어요: "+t;try{link&&link.send({er:t},1);}catch(_){}};
+  addEventListener("error",e=>{if(e.message)oops(e.message);});addEventListener("unhandledrejection",e=>oops(e.reason&&e.reason.message));
+  addEventListener("hashchange",()=>location.reload());addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   // 핸드폰에서 나는 작은 소리
   let pac=null,mute=0,cal=null,still=0,lastT=0,lastS=0,lastH=0;
   function ping(k){if(!pac)return;const n=pac.currentTime,t=(f,d,v,to,w)=>{const o=pac.createOscillator(),g=pac.createGain();o.type=w||"sine";o.frequency.setValueAtTime(f,n+(t.o||0));if(to)o.frequency.exponentialRampToValueAtTime(to,n+(t.o||0)+d);g.gain.setValueAtTime(.0001,n+(t.o||0));g.gain.exponentialRampToValueAtTime(v,n+(t.o||0)+.01);g.gain.exponentialRampToValueAtTime(.0001,n+(t.o||0)+d);o.connect(g);g.connect(pac.destination);o.start(n+(t.o||0));o.stop(n+(t.o||0)+d+.03);};
@@ -324,8 +338,12 @@ async function phone(code){
     addEventListener("devicemotion",e=>{const a=e.acceleration,g=e.accelerationIncludingGravity;const lin=!!(a&&a.x!=null);if(!lin&&!(g&&g.x!=null))return;const G=g&&g.x!=null?g:{x:0,y:0,z:0};feed(lin?a.x:0,lin?a.y:0,lin?a.z:0,G.x,G.y,G.z,e.timeStamp/1000,lin);});
   }
   let wl=null;async function wake(){try{wl=await navigator.wakeLock.request("screen");}catch(e){}}
-  window.__dalp={get det(){return det;},get link(){return link;},get ctx(){return ctx;},emit:(k,p)=>link.send({e:k,p:p||15}),begin};
-  intro();
+  window.__dalp={get det(){return det;},get link(){return link;},get ctx(){return ctx;},emit:(k,p)=>link.send({e:k,p:p||15}),begin,get seen(){return seen;}};
+  det=mkDet((k,p)=>{if(!started)return;
+      if(k==="w"&&/swing|cast/.test(ctx))buzz(32);if(k==="w"&&ctx==="feel"&&performance.now()<mute)return;
+      if(k==="c")buzz(45);if(k==="u")buzz([20,40,40]);
+      link.send({e:k,p:Math.round(p*10)/10});});
+  intro();seek();
 }
 
 /* ═════════ TV ═════════ */
@@ -628,7 +646,7 @@ const course=[];(()=>{const add=(ty,d,x,y)=>{const m=ty==="s"?new T.Mesh(shardG,
   let d=46;for(let k=0;k<44;k++){const q=k%6,s=k%2?1:-1;if(q===0)for(let i=0;i<8;i++)add("s",d+i*2.6,Math.sin(i/7*Math.PI)*3.6*s,.8);else if(q===1){add("r",d+6,s*3);add("r",d+10,s*.4);for(let i=0;i<4;i++)add("s",d+4+i*2.6,-s*3.4,.8);}else if(q===2){add("g",d+14,0);for(let i=0;i<4;i++)add("s",d+10+i*2.6,0,.55);}else if(q===3)for(let i=0;i<9;i++)add("s",d+i*2.4,Math.cos(i/8*TAU)*2.9*s,.8);else if(q===4){add("j",d+6,s*1.4);for(let i=0;i<6;i++)add("s",d+11+i*2.6,s*1.4,1.7+Math.sin((i+.5)/6*Math.PI)*2.1);}else{add("r",d+5,-s*2.9);add("r",d+14,s*2.6);add("r",d+14,-s*.6);for(let i=0;i<4;i++)add("s",d+3+i*3,s*2.6*(1-i/3),.8);}d+=q===4?34:27;}})();
 performance.mark("gfx");
 /* ── 놀이: 달릴수록 넓어지는 빛 → 썰매 → 손끝 낚시 → 한 집에 불 켜기 ── */
-let G=null,pos=0,link=null,sig=null,code="",speed=1,auto=null,view="home";
+let G=null,pos=0,link=null,sig=null,code="",qrUrl="",speed=1,auto=null,view="home";
 const SEG=[{ty:"run",th:"village",dur:44,n:"캄캄한 눈길"},{ty:"sled",th:"aurora",dur:46,n:"오로라 비탈"},{ty:"fish",th:"pond",dur:999,n:"달이 빠진 연못"},{ty:"give",th:"village",dur:999,n:""}];
 const V={get n(){return LS.get("homes",0);},set n(v){LS.set("homes",v);}};
 let lastCtx="",lastCtxP="wait";
@@ -788,16 +806,17 @@ let still=false,late=0;function frame(now){requestAnimationFrame(frame);if(still
   late=link&&G&&!G.over&&!G.paused&&performance.now()-link.last>4500?late+dt:0;if(late>1.2){late=0;pause(true,"핸드폰을 찾고 있어요");}}
 setView("home");
 /* ── 핸드폰 받기 ── */
-  function onMsg(o){if(o.t!=null){if(G)G.steer=clamp(o.t,-1,1);return;}if(o.e)input(o.e,o.p);if(o.go&&!G&&!$("join").hidden)start();
+  function onMsg(o){if(o.t!=null){if(G)G.steer=clamp(o.t,-1,1);return;}if(o.e)input(o.e,o.p);if(o.go){if(!G||G.over)start();else link.send({ctx:lastCtx},1);}
     if(o.x)pause(true);if(o.r===1)pause(false);if(o.r===0&&G&&G.paused){G.paused=false;finish(true);}
-    if(o.h!=null&&!G)$("jst").textContent=o.h?"이어졌어요! 핸드폰을 꼭 쥐어 주세요":"이어졌어요. 움직임 센서를 기다려요";}
+    if(o.er)$("jst").textContent="핸드폰에서 문제가 생겼어요: "+o.er;else if(o.h!=null&&!G){$("jst").textContent=o.h===2?"핸드폰이 왔어요! 핸드폰에서 「준비됐어요」를 눌러요":o.h?"이어졌어요! 핸드폰을 꼭 쥐어 주세요":"이어졌어요. 움직임 센서를 기다려요";$("bGo").hidden=o.h===2;}}
   async function openRoom(){$("home").hidden=true;$("join").hidden=false;$("bGo").hidden=!link;if(sig)return;
-    code=String(Math.floor(10000+Math.random()*90000));$("code").textContent=code;const u=location.href.split("#")[0]+"#p="+code;
+    code=String(Math.floor(10000+Math.random()*90000));$("code").textContent=code;const u=qrUrl=location.origin+location.pathname+"?p="+code+(Q.get("sig")?"&sig="+Q.get("sig"):""); // 번호를 #이 아니라 ?에 둠: #만 바뀌면 핸드폰에 열려 있던 옛 페이지가 그대로 남음(12-26)
+    
     try{if(!window.qrcode)await loadJs("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js");const q=qrcode(0,"M");q.addData(u);q.make();$("qr").innerHTML=q.createSvgTag({cellSize:6,margin:0});}catch(e){$("qr").textContent=u;}
     if(/^(localhost|127\.|\[)/.test(location.hostname)&&!Q.get("sig"))$("jst").textContent="이 주소는 이 컴퓨터에서만 열려요. 핸드폰을 이으려면 인터넷 주소로 열어 주세요";
     try{sig=await mkSig(code);await sig.open();}catch(e){sig=null;$("jst").textContent="인터넷에 닿지 못했어요. 처음으로 돌아가 다시 눌러 주세요";return;}
     addEventListener("pagehide",()=>sig&&sig.close());
-    sig.on("o",sid=>{const L=mkLink(sig,sid,"d",onMsg);link=L;const was=lastCtx;lastCtx="";const lastCtxQ=()=>was||"run";$("jst").textContent="이어졌어요!";$("bGo").hidden=false;
+    sig.on("o",sid=>{const L=mkLink(sig,sid,"d",onMsg);link=L;const was=lastCtx;lastCtx="";const lastCtxQ=()=>was||"run";$("jst").textContent="핸드폰이 왔어요! 핸드폰에서 「준비됐어요」를 눌러요";
       const c=G&&!G.over?(G.paused?"pause":lastCtxQ()):"wait";ctx(c);
       sig.on("f/"+sid,async(k,sdp)=>{try{const pc=new RTCPeerConnection(RTC);L.pc=pc;pc.ondatachannel=e=>L.use(e.channel);await pc.setRemoteDescription(JSON.parse(sdp));await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);sig.put("a/"+sid+"/a",JSON.stringify(pc.localDescription));}catch(e){console.warn("바로 잇기 실패, 서버로 이어 감",e);}});});
     setInterval(()=>link&&link.send({h:1}),3000);}
@@ -810,11 +829,11 @@ const KY={};addEventListener("keydown",e=>{if(!G||G.over)return;const k=e.key;if
   if(k==="ArrowRight"||k==="ArrowLeft"){if(sl)G.steer=k==="ArrowRight"?.9:-.9;else if(!e.repeat)input("s",6);}else if(e.repeat)return;else if(k==="s"||k==="S"||k==="ㄴ")input("w",20);else if(k==="ArrowDown")input("d");else if(k===" "){e.preventDefault();input(G.seg.ty==="give"?"h":"w",20);}});
 addEventListener("keyup",e=>{if(e.key==="ArrowDown")input("u");if(G&&/Arrow(L|R)/.test(e.key)&&G.seg.ty==="sled")G.steer=0;});
 let wl;document.addEventListener("visibilitychange",()=>{if(document.hidden)pause(true);});const wake=async()=>{try{wl=await navigator.wakeLock.request("screen");}catch(e){}};addEventListener("pointerdown",wake);
-window.__dal={sim(sec,dt){flush();for(let t=0;t<sec&&G&&!G.over;t+=dt){tick(dt);flush();}},see(sec){flush();for(let t=0;t<sec;t+=1/30){if(G&&!G.over&&!G.paused){tick(1/30);flush();}if(G&&!G.over)hud();step(1/30,(last+=33)/1000);}draw();},enter(i){enter(i);flush();},get G(){return G;},get link(){return link;},get code(){return code;},get view(){return view;},get ql(){return ql;},set still(v){still=v;},set ql(v){ql=v;size();},S,V,U,R,B,cam,homes,draw,start,input,pause,finish,setView,set speed(v){speed=v;},set auto(f){auto=f;},get pos(){return pos;}};
+window.__dal={sim(sec,dt){flush();for(let t=0;t<sec&&G&&!G.over;t+=dt){tick(dt);flush();}},see(sec){flush();for(let t=0;t<sec;t+=1/30){if(G&&!G.over&&!G.paused){tick(1/30);flush();}if(G&&!G.over)hud();step(1/30,(last+=33)/1000);}draw();},enter(i){enter(i);flush();},get G(){return G;},get link(){return link;},get code(){return code;},get qr(){return qrUrl;},get view(){return view;},get ql(){return ql;},set still(v){still=v;},set ql(v){ql=v;size();},S,V,U,R,B,cam,homes,draw,start,input,pause,finish,setView,set speed(v){speed=v;},set auto(f){auto=f;},get pos(){return pos;}};
 performance.mark("ready");requestAnimationFrame(t=>{frame(t);performance.mark("drawn");$("tv").classList.remove("ld");});
 }
 try{document.fonts.load('40px "Bagel Fat One"',[...new Set(document.documentElement.innerHTML.match(/[가-힣]/g))].join(""));}catch(e){}
-(async()=>{const m=location.hash.match(/p=(\d{5})/);if(m)return phone(m[1]);
+(async()=>{const m=(location.search+location.hash).match(/[?&#]p=(\d{5})/);if(m)return phone(m[1]);
   try{await tv();}catch(e){console.error(e);document.body.insertAdjacentHTML("beforeend",'<p style="position:fixed;inset:0;display:grid;place-items:center;font-size:24px;padding:30px;text-align:center">화면을 불러오지 못했어요. 인터넷을 보고 새로고침해 주세요.</p>');}})();
 </script>
 </body>
