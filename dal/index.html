@@ -357,10 +357,11 @@ async function phone(code){
   const TAP={squat:"d",swing:"w",cast:"w",feel:"w",lift:"h"},hit=k=>{note("T"+k);link.send({e:k,p:20,tp:1});};
   const lbl=()=>{const l=el.querySelector(".lb"),g=el.querySelector(".gr");if(l&&ctx==="sled"){l.textContent=CT.sled[1];g.textContent=CT.sled[2];}};
   // 움직임 적어 두기: 달리기·썰매 때의 센서 값(마지막 2분 30초). 큰 화면에서 「움직임 저장하기」를 누를 때만 그 컴퓨터로 보냄
-  let rec=[],eul=null,rqT=-9999,rel=null;const note=k=>{if(/run|swing|squat|sled/.test(ctx))rec.push([Math.round(performance.now()),ctx,k]);};
+  let ctxQ=0,rec=[],eul=null,rqT=-9999,rel=null;const note=k=>{if(/run|swing|squat|sled/.test(ctx))rec.push([Math.round(performance.now()),ctx,k]);};
   function sendRec(){const r=link.direct?rec:rec.slice(-2500),s=JSON.stringify({v:4,ua:navigator.userAgent,face,col:"t_ms,ax,ay,az(x100),alpha,beta,gamma(x10),ctx,steer(x100)",ang:(screen.orientation&&screen.orientation.angle)||0,rec:r}),N=Math.ceil(s.length/12000);for(let i=0;i<N;i++)link.send({rk:i,n:N,d:s.slice(i*12000,(i+1)*12000)});}
   function stat(){const c=$("cs");if(c)c.textContent=link&&link.lost?"큰 화면과 끊겼어요. QR을 다시 찍어 주세요":!seen&&started?(performance.now()-t0>5000?"움직임이 안 잡혀요. 이 주소를 크롬으로 열어 주세요":"움직임 센서를 기다리는 중"):link&&link.direct?"TV와 바로 이어졌어요":link?"TV와 이어졌어요 (인터넷을 거쳐서)":"";}
   function onMsg(o){
+    if(o.ctx&&o.q!=null){if(o.q<ctxQ)return;ctxQ=o.q;}
     if(o.ctx&&(o.ctx!==ctx)){const was=ctx;ctx=o.ctx;ask=!!o.ask;det.set(ctx);if(o.ctx==="sled"){if(was==="pause")steer.re(face);else steer=mkSteer(face);tm=0;}still=0;if(!started)return;if(!/run|wait|feel|sled/.test(ctx))buzz(35);draw();}
     if(o.dk&&started&&ctx==="sled"){det.near();buzz([70,40,70]);const l=el.querySelector(".lb"),g=el.querySelector(".gr");if(l){l.textContent="숙여!";g.textContent="몸을 낮추거나 「숙이기」를 눌러요";clearTimeout(dkT);dkT=setTimeout(lbl,2600);}}
     if(o.np)det.np=1;if(o.rq&&performance.now()-rqT>3000){rqT=performance.now();sendRec();}
@@ -827,7 +828,7 @@ let G=null,pos=0,link=null,sig=null,code="",qrUrl="",speed=1,auto=null,view="hom
 const SEG=[{ty:"run",th:"village",dur:999,n:"캄캄한 눈길"},{ty:"sled",th:"aurora",dur:40,n:"오로라 비탈"},{ty:"fish",th:"pond",dur:999,n:"달이 빠진 연못"},{ty:"give",th:"village",dur:999,n:""}];
 const V={get n(){return LS.get("homes",0);},set n(v){LS.set("homes",v);}};
 let lastCtx="",lastCtxP="wait";
-function ctx(c){if(c===lastCtx)return;lastCtx=c;link&&link.send({ctx:c});}
+let ctxN=0;function ctx(c){if(c===lastCtx)return;lastCtx=c;ctxN++;link&&link.send({ctx:c,q:ctxN});} // q: 느린 길로 늦게 온 옛 안내를 핸드폰이 버리게(12-26)
 const buzz=p=>link&&link.send({b:p}),psnd=s=>link&&link.send({s});
 function pop(t){const e=$("pop");e.textContent=t;e.classList.remove("go");void e.offsetWidth;e.classList.add("go");}
 function start(){audio();if(G&&!G.over)return;clearOb();const tg=V.n%12;
@@ -994,7 +995,7 @@ setView("home");
   const jstep=n=>[...document.querySelectorAll("#join li")].forEach((e,i)=>e.className=i<n?"ok":i===n?"now":"");jstep(0);
   function onMsg(o){if(o.t!=null){if(G){G.steer=clamp(o.t,-1,1);G.tk=!!o.k;}return;}if(o.rk!=null){mvGot(o);return;}if(o.e){ // 화면을 누르면서 몸도 움직인 것은 한 번으로
       if(/^[dw]$/.test(o.e)){const n=performance.now(),l=onMsg[o.e];if(l&&l.tp!==!!o.tp&&n-l.t<700)return;onMsg[o.e]={t:n,tp:!!o.tp};}
-      if(!(o.tp&&o.e==="w"&&G&&G.seg&&G.seg.ty==="fish"&&G.fs==="wait"))input(o.e,o.p);}if(o.go){if(!G||G.over)start();else link.send({ctx:lastCtx},1);}
+      if(!(o.tp&&o.e==="w"&&G&&G.seg&&G.seg.ty==="fish"&&G.fs==="wait"))input(o.e,o.p);}if(o.go){if(!G||G.over)start();else link.send({ctx:lastCtx,q:ctxN},1);}
     if(o.x)pause(true);if(o.r===1)pause(false);if(o.r===0&&G&&G.paused){G.paused=false;finish(true);}
     if(o.er)$("jst").textContent="핸드폰에서 문제가 생겼어요: "+o.er;else if(o.h!=null&&!G){$("jst").textContent=o.h===2?"핸드폰이 왔어요! 핸드폰에서 「준비됐어요」를 눌러요":o.h?"이어졌어요! 핸드폰을 꼭 쥐어 주세요":"이어졌어요. 움직임 센서를 기다려요";$("bGo").hidden=o.h===2;jstep(o.h===2?1:2);}}
   async function openRoom(){$("home").hidden=true;$("join").hidden=false;$("bGo").hidden=!link;if(sig)return;jstep(0);
