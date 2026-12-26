@@ -156,6 +156,14 @@ button:focus-visible{outline:calc(var(--u)*.5) solid #fff;outline-offset:calc(va
 #tilt i,#til i{position:absolute;left:28%;width:44%;top:0;bottom:0;will-change:transform}
 #tilt i::after,#til i::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u)*5);height:calc(var(--u)*5);transform:translate(-50%,-50%);border-radius:50%;background:var(--gold);box-shadow:0 0 0 calc(var(--u)*.5) var(--night)}
 #til i::after{width:56px;height:56px;box-shadow:0 0 0 5px rgba(9,15,56,.9)}
+
+/* 엄지 조종(12-26 넷째 판) */
+#ph .c{position:relative}#tap{position:absolute;inset:0 9%;border-radius:40px;border:5px dashed rgba(255,255,255,.38);touch-action:none}#tap.d{background:rgba(255,255,255,.22)}
+#pad{display:grid;grid-template-columns:1fr .8fr 1fr;gap:12px;width:100%;max-width:440px;height:min(24vh,190px);margin-top:20px;flex:none}
+#pad button{border:0;border-radius:28px;background:rgba(255,255,255,.94);color:#0e4d55;font-family:var(--hd);font-size:58px;box-shadow:0 7px 0 rgba(0,0,30,.32);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad button[data-s="0"]{font-size:25px;background:#ffd45e;color:var(--ink)}#pad button.d{transform:translateY(6px);box-shadow:0 1px 0 rgba(0,0,30,.32)}
+#ph .c:has(#pad)>.fg{width:min(46vw,19vh);height:min(46vw,19vh)}#ph .c:has(#pad) .lb{font-size:min(12vw,54px)}#ph .c:has(#pad) .gr{font-size:18px;margin-top:4px}#ph .c:has(#pad) #til{margin-top:14px}
+@media(orientation:landscape){#ph:has(#pad){padding-top:8px;padding-bottom:10px}#ph:has(#pad) .st{display:none}#ph .c:has(#pad)>.fg{display:none}#ph .c:has(#pad) .lb{font-size:min(11vh,36px)}#ph .c:has(#pad) .gr{display:none}#pad{height:44vh;max-width:none;margin-top:12px}#pad button{border-radius:22px}#ph .c:has(#pad) #til{margin-top:6px;height:26px;width:46vw}#til i::after{max-width:36px;max-height:36px}#ph:has(#pad) #hold{padding:9px;font-size:16px;margin-top:10px}}
 </style>
 </head>
 <body>
@@ -175,7 +183,7 @@ button:focus-visible{outline:calc(var(--u)*.5) solid #fff;outline-offset:calc(va
       <p>번호<span id="code"></span></p>
       <p id="jst">핸드폰을 기다리고 있어요</p>
       <button class="btn" id="bGo" hidden>출발!</button>
-      <button class="lk" id="bBack">처음으로</button><small class="ver">12월 26일 셋째 판</small>
+      <button class="lk" id="bBack">처음으로</button><small class="ver">12월 26일 넷째 판</small>
     </div>
   </div>
   <div id="hud" class="layer" hidden>
@@ -207,8 +215,8 @@ const Q=new URLSearchParams(location.search);
 /*DET*/
 // push(ax,ay,az, up|null, t초): 중력을 뺀 가속도(m/s²)와 '위쪽' 방향(핸드폰 기준 단위 벡터)
 function mkDet(emit){
-  const D={ctx:"run",runEnv:7,dev:2,rp:0,oc:0,lo2:-9,env:0,lm:0,lt:0,m1:0,peak:0,rising:0,lastStep:-9,lastSw:-9,lastCh:-9,f1:0,f2:0,v:0,dn:0,dt:0,nr:-9,lastSq:-9,base:0,h:0,hi:0,lo:0,wx:0,wn:0,bob:0,us:[0,0,0],ur:[0,0,0]};
-  D.near=()=>{D.nr=D.lt;D.dn=0;D.lastSq=-9;D.hi=D.lo=D.h;};D.set=c=>{if(c!==D.ctx){D.ctx=c;D.near();}};
+  const D={ctx:"run",runEnv:7,dev:2,rp:0,oc:0,lo2:-9,env:0,lm:0,lt:0,m1:0,peak:0,rising:0,lastStep:-9,lastSw:-9,lastCh:-9,f1:0,f2:0,v:0,dn:0,dt:0,nr:-9,lastSq:-9,base:0,h:0,hi:0,lo:0,wx:0,wn:0,bob:0,us:[0,0,0],ur:[0,0,0],si:.36,sn:0,cs:0,np:0};
+  D.near=()=>{D.nr=D.lt;D.dn=0;D.lastSq=-9;D.hi=D.lo=D.h;};D.set=c=>{if(c!==D.ctx){D.ctx=c;D.cs=D.lt;D.np=0;D.near();}};
   D.push=(ax,ay,az,up,t)=>{
     const dt=Math.min(.05,Math.max(.001,t-D.lt));D.lt=t;
     const m=Math.hypot(ax,ay,az),av=up?ax*up[0]+ay*up[1]+az*up[2]:0;
@@ -224,7 +232,7 @@ function mkDet(emit){
     if(D.m1>D.lm){D.rising=1;D.peak=D.m1;}
     else if(D.rising&&D.m1<D.peak*.86){D.rising=0;
       const thr=Math.max(1.5,D.env*.42);
-      if(D.peak>thr&&t-D.lastStep>.23&&D.ctx!=="chop"){D.lastStep=t;emit("s",D.peak);
+      if(D.peak>thr&&t-D.lastStep>.23&&D.ctx!=="chop"){const g=t-D.lastStep;if(g<.8){D.si+=(g-D.si)*.25;D.sn++;}else D.sn=0;D.lastStep=t;emit("s",D.peak);if(D.dn&&D.ctx==="squat"&&t-D.dt>.45){D.dn=0;D.lastSq=t;D.hi=D.lo=D.h;emit("u",0);}
         if(D.ctx==="run"||D.ctx==="swing"){const out=D.rp>D.runEnv+D.dev*2+1.5;D.oc=out?(t-D.lo2<.62?D.oc+1:1):0;if(out)D.lo2=t; // 어쩌다 한 번 센 것(휘두름)은 빼고, 연달아 세면 달리기가 세진 것
           if(!out||D.oc>2){const e=clamp(D.rp,3,40)-D.runEnv;D.runEnv+=e*(D.oc>2?.4:.12);D.dev+=(Math.min(4,Math.abs(e)*1.25)-D.dev)*.1;}}D.rp=0;}
       D.env=Math.max(D.env,D.peak);}
@@ -234,10 +242,10 @@ function mkDet(emit){
       D.v=(D.v+D.f1*dt)*Math.exp(-dt/1.6);D.h=(D.h+D.v*dt)*Math.exp(-dt/2);
       D.hi=Math.max(D.h,D.hi-dt*.05);D.lo=Math.min(D.h,D.lo+dt*.05);
       const w=1-Math.exp(-dt*2*Math.PI*.9),r=1-Math.exp(-dt/(D.ctx==="run"?1.5:9));let dot=0,na=0,nb=0;for(let i=0;i<3;i++){D.us[i]+=(up[i]-D.us[i])*w;D.ur[i]+=(up[i]-D.ur[i])*r;dot+=D.us[i]*D.ur[i];na+=D.us[i]**2;nb+=D.ur[i]**2;}
-      const tilt=D.ctx==="squat"?Math.acos(clamp(dot/(Math.sqrt(na*nb)||1),-1,1)):0;
+      const tilt=D.ctx==="squat"?Math.max(0,Math.acos(clamp(dot/(Math.sqrt(na*nb)||1),-1,1))-(D.np?.5:0)):0;
       if(D.ctx==="run"){D.wx=Math.max(D.h,D.wx-dt*.12);D.wn=Math.min(D.h,D.wn+dt*.12);D.bob+=(Math.min(.3,D.wx-D.wn)-D.bob)*(1-Math.exp(-dt/1.2));}
       if(D.ctx==="squat"||D.ctx==="sled"){const need=D.ctx==="sled"?(t-D.nr<3.2?.055:.1):Math.max(.06,D.bob*(t-D.lastStep<.55?2.1:.5)),drop=D.hi-D.h;
-        if(!D.dn&&t-D.lastSq>.5&&drop>.025&&drop/need+Math.max(0,tilt-.2)/.8>1){D.dn=1;D.dt=t;D.lo=D.h;emit("d",0);}
+        if(!D.dn&&t-D.lastSq>(D.np?.8:.5)&&drop>.025&&drop/need+Math.max(0,tilt-.2)/.8>1||!D.dn&&!D.np&&D.ctx==="squat"&&t-D.lastSq>.5&&(tilt>.8||D.sn>3&&D.lastStep>D.cs-.5&&t-D.cs>.2&&t-D.lastStep>Math.max(.42,D.si*1.55))){D.dn=1;D.sn=0;D.dt=t;D.lo=D.h;emit("d",0);}
         else if(D.dn&&t-D.dt>.3&&D.h-D.lo>need*1.1&&D.v>.08){D.dn=0;D.lastSq=t;D.hi=D.h;emit("u",0);}
         else if(D.dn&&t-D.dt>3){D.dn=0;D.lastSq=t;D.hi=D.lo=D.h;}
       }}
@@ -246,28 +254,33 @@ function mkDet(emit){
 }
 /*DET-END*/
 
-/* ───── 썰매 방향: 어떻게 쥐든 '지금 편한 모양'이 가운데. 고쳐 쥐면 가운데를 다시 잡음(12-26) ───── */
+/* ───── 썰매 방향(12-26 다시): 「준비됐어요」를 누를 때 화면을 보고 있으니 그때 몸이 향한 쪽을 앞으로 기억. 어떻게 쥐든 그 앞을 축으로 옆으로 기운 만큼만 봄(드는 것·숙이는 것은 안 봄) ───── */
 /*STEER*/
-// S(R,t): R = 핸드폰 → 세상 회전(3×3, 세상의 z가 위). 돌려주는 값 -1(왼쪽)~1(오른쪽)
-// S.learn(-1|1): 큰 화면이 「왼쪽!」「오른쪽!」을 말한 때. 그때 실제로 기울인 쪽을 그 방향으로 배움(막대처럼 쥐어도 되게)
-function mkSteer(){
-  let t0=-1,lt=0,snap=0,r=null,P=null,yaw=0,off=0,sat=0,out=0,les=0,lt0=0,a=[-1,0,0],own=false,set=false;
-  const unit=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m);},dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+// S(R,t): R = 핸드폰 → 세상 회전(3×3, 세상의 z가 위). 돌려주는 값 -1(왼쪽)~1(오른쪽). S.fix(): 지금 모양을 가운데로 굳힘. S.flip(): 왼쪽과 오른쪽 바꾸기
+// 앞 방향: 화면을 보고 있을 때 화면 뒤쪽(눕혀 보면 화면 위쪽). ang = 화면이 돌아간 각도
+function faceOf(R,ang){const n=[-R[0][2],-R[1][2]],m=Math.hypot(n[0],n[1]);if(m>.5)return[n[0]/m,n[1]/m];const A=(ang||0)*Math.PI/180,x=Math.sin(A),y=Math.cos(A),p=[R[0][0]*x+R[0][1]*y,R[1][0]*x+R[1][1]*y],q=Math.hypot(p[0],p[1])||1;return[p[0]/q,p[1]/q];}
+function mkSteer(face){
+  let t0=-1,lt=0,C=null,snap=0,off=0,sat=0,out=0,set=false,f=face||null,W=[1,.55],les=0,l1=0,l2=0,lp=null;
+  const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+  const rot=w=>{const a=Math.hypot(...w);if(a<1e-7)return[[1,0,0],[0,1,0],[0,0,1]];const[x,y,z]=w.map(v=>v/a),c=Math.cos(a),s=Math.sin(a),k=1-c;return[[c+x*x*k,x*y*k-z*s,x*z*k+y*s],[y*x*k+z*s,c+y*y*k,y*z*k-x*s],[z*x*k-y*s,z*y*k+x*s,c+z*z*k]];};
+  // C에서 R까지 돌아간 만큼(세상 기준 축×각도)
+  const diff=(R,C)=>{const M=R.map(r=>C.map(c=>r[0]*c[0]+r[1]*c[1]+r[2]*c[2])),v=[M[2][1]-M[1][2],M[0][2]-M[2][0],M[1][0]-M[0][1]],s=Math.hypot(...v)/2,a=Math.atan2(s,(M[0][0]+M[1][1]+M[2][2]-1)/2),k=s>1e-4?a/s/2:.5;return{w:v.map(x=>x*k),a};};
   const S=(R,t)=>{
-    if(t0<0)t0=lt=t;const dt=Math.min(.1,Math.max(0,t-lt)),age=t-t0;lt=t;const u=R[2];if(!r)r=[...u];
-    // 아직 안 배웠으면 화면이 나를 본다고 치고 어림: 화면 안에서 오른쪽 = 가운데 모양의 위쪽 × 화면 앞쪽. 눕혀 쥐면 마지막에 알던 쪽
-    if(!own){const n=Math.hypot(r[0],r[1]);if(n>.16)a=[-r[1]/n,r[0]/n,0];}
-    const du=[u[0]-r[0],u[1]-r[1],u[2]-r[2]],tilt=Math.hypot(...du),cs=dot(u,r);
-    // 몸이나 손목을 틀어 가리키는 것도 방향으로 봄
-    if(P){let p=0,q=0;for(let k=0;k<3;k++){p+=R[1][k]*P[0][k];q+=R[0][k]*P[1][k];}const d=(p-q)/2;if(Math.abs(d)<.5)yaw-=d;}P=R.map(x=>[...x]);yaw=clamp(yaw*Math.exp(-dt/3),-.7,.7);
-    if(!set&&age>5)set=true;if(les){const along=dot(du,a)*les;if(tilt>.24&&Math.abs(yaw)<.45){lt0+=dt;if(lt0>.18){if(along<tilt*.75){a=unit(du.map(x=>x*les));}own=true;les=0;}}else lt0=0;}
-    const roll=Math.asin(clamp(dot(u,a)-dot(r,a),-1,1));
-    // 아예 고쳐 쥔 것(65도 넘게 0.45초): 가운데를 새로 잡고 어림으로 돌아감
-    off=cs<.42?off+dt:0;if(off>.45){off=0;snap=.6;own=false;}snap-=dt;sat=Math.abs(out)>.97?sat+dt:0;
-    const tau=!set?.2:snap>0?.1:sat>3?.8:Math.abs(out)>.25?60:Math.min(6,.5+age-1.9),k=1-Math.exp(-dt/tau);r=unit(r.map((x,i)=>x+(u[i]-x)*k));
-    if(!set||snap>0)yaw=0;
-    const v=(roll+yaw*.8)/.36,w=Math.abs(v)<.13?0:clamp((v-Math.sign(v)*.13)*1.15,-1,1);out+=(w-out)*(1-Math.exp(-dt*16));if(!set)out=0;return Math.abs(out)<.03?0:out;};
-  S.learn=d=>{set=true;les=d;lt0=0;};return S;
+    if(t0<0)t0=lt=t;const dt=Math.min(.1,Math.max(0,t-lt)),age=t-t0;lt=t;if(!C)C=R.map(r=>[...r]);if(!f)f=faceOf(R,0);
+    const{w,a}=diff(R,C),roll=w[0]*f[0]+w[1]*f[1],pit=w[0]*f[1]-w[1]*f[0],yaw=-w[2];
+    if(!set&&age>5)set=true;
+    // 아예 고쳐 쥔 것(80도 넘게 1초 가만히): 가운데를 새로 잡음. 크게 기울여 버티는 것과 헷갈리지 않게
+    const mv=lp?Math.hypot(w[0]-lp[0],w[1]-lp[1],w[2]-lp[2])/Math.max(dt,.005):9;lp=w;
+    off=a>1.4&&set?(mv<1.2?off+dt:off):0;if(off>1){off=0;snap=.35;}snap-=dt;
+    // 「왼쪽!」 때 실제로 움직인 모양(기울이기·손목 비틀기·몸 틀기)을 왼쪽으로 배움. 짐작한 쪽과 같으면 바로, 다르면 오래 버틸 때만
+    if(les){les+=dt;const m=Math.hypot(roll,yaw),g=m?-(roll+yaw*.55)/m:0;if(m>.14&&les>1.15){if(g>.35){l1+=dt;l2=0;}else{l2+=les>1.95?dt:0;l1=0;}}else l1=l2=0;
+      if(l1>.12||l2>.5){W=[-roll/m*.8+(l1>.12?.2:0),-yaw/m*.8+(l1>.12?.11:0)];les=0;}else if(les>7)les=0;}
+    const v=roll*W[0]+clamp(yaw,-.8,.8)*W[1],x=Math.abs(v)<.03?0:clamp((v-Math.sign(v)*.03)/.32,-1,1);out+=(x-out)*(1-Math.exp(-dt*18));
+    sat=Math.abs(out)>.9?sat+dt:0;const k=T=>1-Math.exp(-dt/T),quick=!set?.2:snap>0?.06:0,kr=k(quick||(sat>9?1:Math.abs(out)>.3?90:16)),ky=k(quick||(Math.abs(out)>.3?40:12)),kp=k(quick||.35);
+    C=mul(rot([f[0]*roll*kr+f[1]*pit*kp,f[1]*roll*kr-f[0]*pit*kp,-yaw*ky]),C);
+    if(!set||snap>0)out=0;return Math.abs(out)<.03?0:out;};
+  S.fix=()=>{set=true;};S.learn=d=>{set=true;if(d<0){les=1;l1=l2=0;}};
+  S.re=F=>{if(F)f=F;set=true;snap=.4;les=0;};S.face=F=>{f=F.length===3?faceOf(F,0):F;};return S; // re: 멈췄다 이어 갈 때 가운데만 다시
 }
 /*STEER-END*/
 
@@ -325,23 +338,33 @@ function fig(k,o){o=o||{};const f=FG[k],A=f[1],B=f[2],pt=(P,l)=>l.map(i=>P[i].jo
 /* ═════════ 핸드폰 ═════════ */
 async function phone(code){
   const el=$("ph");el.hidden=false;
-  const CT={run:["run","달려요","달릴수록 빛이 넓어져요","#1b2a78"],swing:["swing","휘둘러!","한 손으로 크게","#f9432c"],squat:["squat","숙여!","앉았다 일어나요","#6a35e8"],sled:["sled","기울여요","편한 대로 쥐고, 가고 싶은 쪽으로","#0e7c86"],cast:["cast","던져요!","크게 한 번 휘둘러요","#f9432c"],feel:["feel","쉿…","크게 떨리면 휘둘러요","#120d3a"],reel:["run","당겨요!","제자리에서 빨리 달려요","#f9432c"],lift:["lift","높이 들어요","이 화면을 집 쪽으로, 가만히","#fff1cf"],rest:["rest","잘했어요","천천히 들이쉬고 내쉬어요","#11806f"],wait:["rest","이어졌어요!","출발을 누르고 꼭 쥐어요","#0b1440"],pause:["rest","멈췄어요","준비되면 눌러요","#0b1440"],done:["breath","불을 켰어요!","물 한 잔 마셔요","#fff1cf"]};
+  const CT={run:["run","달려요","달릴수록 빛이 넓어져요","#1b2a78"],swing:["swing","휘둘러!","크게! 화면을 눌러도 돼요","#f9432c"],squat:["squat","숙여!","앉아요. 화면을 눌러도 돼요","#6a35e8"],sled:["sled","기울여요","또는 아래 화살표를 눌러요","#0e7c86"],cast:["cast","던져요!","크게 한 번 휘둘러요","#f9432c"],feel:["feel","쉿…","크게 떨리면 휘둘러요","#120d3a"],reel:["run","당겨요!","제자리에서 빨리 달려요","#f9432c"],lift:["lift","높이 들어요","이 화면을 집 쪽으로, 가만히","#fff1cf"],rest:["rest","잘했어요","천천히 들이쉬고 내쉬어요","#11806f"],wait:["rest","이어졌어요!","출발을 누르고 꼭 쥐어요","#0b1440"],pause:["rest","멈췄어요","준비되면 눌러요","#0b1440"],done:["breath","불을 켰어요!","물 한 잔 마셔요","#fff1cf"]};
   const dye=c=>{el.style.setProperty("--c",c);el.classList.toggle("lite",c==="#fff1cf");};
-  const intro=(msg,busy)=>{dye("#0b1440");el.innerHTML=`<div class="c">${fig("swing")}<h2>이 핸드폰이<br>곰곰이의 달등이에요</h2><ul><li>손목 끈을 걸거나 꼭 쥐어요</li><li>TV와 사람에게서 두 걸음 떨어져요</li><li>어지럽거나 아프면 바로 멈춰요</li></ul></div><button class="btn" id="ok"${busy?" disabled":""}>${busy||"준비됐어요"}</button><p class="st" id="ist" style="margin-top:18px">${msg||MSG[find]}</p><small class="ver">12월 26일 셋째 판</small>`;$("ok").onclick=begin;};
+  const intro=(msg,busy)=>{dye("#0b1440");el.innerHTML=`<div class="c">${fig("swing")}<h2>이 핸드폰이<br>곰곰이의 달등이에요</h2><ul><li>손목 끈을 걸거나 꼭 쥐어요</li><li>TV와 사람에게서 두 걸음 떨어져요</li><li>어지럽거나 아프면 바로 멈춰요</li></ul></div><button class="btn" id="ok"${busy?" disabled":""}>${busy||"준비됐어요"}</button><p class="st" id="ist" style="margin-top:18px">${msg||MSG[find]}</p><small class="ver">12월 26일 넷째 판</small>`;$("ok").onclick=begin;};
   let link=null,det=null,ctx="wait",ask=false,sig=null,seen=0,lastL=0,vibOff=false,started=false,t0=0,awake=false;
   const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
-  function draw(note){const c=CT[ctx]||CT.wait,lt=c[3]==="#fff1cf";dye(c[3]);
-    el.innerHTML=`<p class="st" id="cs"></p><div class="c">${ask?"":fig(c[0],lt?{c:"#141b4d",d:"rgba(20,27,77,.45)"}:{})+`<div class="lb">${c[1]}</div><div class="gr">${note||c[2]}</div>`+(ctx==="sled"?`<div id="til"><i></i></div>`:"")}${ask?`<div class="ask"><p>지금 숨이 어때요?</p><button class="btn w" data-a="1">아직 쌩쌩해요</button><button class="btn w" data-a="0">말은 할 수 있어요</button><button class="btn w" data-a="-1">너무 힘들어요</button></div>`:""}</div>${ctx==="pause"?`<div class="ask"><button class="btn" data-r="1">이어서 가기</button><button class="btn w" data-r="0">여기까지 할래요</button></div>`:""}${ctx==="wait"?`<button class="btn" id="go">출발!</button>`:""}${ctx==="pause"||ctx==="done"||ctx==="wait"?"":`<button id="hold"><i></i><span>길게 눌러서 멈추기</span></button>`}`;
+  function draw(note){if(rel){const f=rel;rel=null;f();}const c=CT[ctx]||CT.wait,lt=c[3]==="#fff1cf";dye(c[3]);
+    el.innerHTML=`<p class="st" id="cs"></p><div class="c">${ask?"":fig(c[0],lt?{c:"#141b4d",d:"rgba(20,27,77,.45)"}:{})+`<div class="lb">${c[1]}</div><div class="gr">${note||c[2]}</div>`+(ctx==="sled"?`<div id="til"><i></i></div><div id="pad"><button data-s="-1" aria-label="왼쪽">←</button><button data-s="0">숙이기</button><button data-s="1" aria-label="오른쪽">→</button></div>`:TAP[ctx]?`<div id="tap"></div>`:"")}${ask?`<div class="ask"><p>지금 숨이 어때요?</p><button class="btn w" data-a="1">아직 쌩쌩해요</button><button class="btn w" data-a="0">말은 할 수 있어요</button><button class="btn w" data-a="-1">너무 힘들어요</button></div>`:""}</div>${ctx==="pause"?`<div class="ask"><button class="btn" data-r="1">이어서 가기</button><button class="btn w" data-r="0">여기까지 할래요</button></div>`:""}${ctx==="wait"?`<button class="btn" id="go">출발!</button>`:""}${ctx==="pause"||ctx==="done"||ctx==="wait"?"":`<button id="hold"><i></i><span>길게 눌러서 멈추기</span></button>`}`;
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{link.send({a:+b.dataset.a});ask=false;buzz(30);draw();});
-    el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>link.send({r:+b.dataset.r},1));
-    if($("go"))$("go").onclick=launch;
+    el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{look();link.send({r:+b.dataset.r},1);});
+    if($("go"))$("go").onclick=()=>{look();launch();};
+    // 엄지로도 다 됨: 센서가 못 알아채도 막히지 않게(12-26 넷째 판)
+    tch=0;const pd=(e,dn,up)=>{e.onpointerdown=v=>{v.preventDefault();if(rel)rel();e.classList.add("d");buzz(18);const id=v.pointerId,end=q=>{if(q&&q.pointerId!==id)return;removeEventListener("pointerup",end);removeEventListener("pointercancel",end);if(rel!==end)return;rel=null;e.classList.remove("d");up();};rel=end;addEventListener("pointerup",end);addEventListener("pointercancel",end);dn();};e.oncontextmenu=v=>v.preventDefault();};
+    el.querySelectorAll("#pad button").forEach(b=>{const s=+b.dataset.s;pd(b,()=>{if(s){tch=s;tm=1;tmT=0;tcT=performance.now();link.send({t:s*.95,k:1});lastS=s*.95;}else hit("d");},()=>{if(s){if(tch===s){tch=0;link.send({t:0,k:1});lastS=0;}}else hit("u");});});
+    if($("tap"))pd($("tap"),()=>hit(TAP[ctx]||"w"),()=>{if(ctx==="squat")hit("u");});
     const h=$("hold");if(h){let t=0;const dn=e=>{e.preventDefault();h.classList.add("d");t=setTimeout(()=>{buzz(60);link.send({x:1});},700);},up=()=>{h.classList.remove("d");clearTimeout(t);};h.onpointerdown=dn;h.onpointerup=h.onpointerleave=h.onpointercancel=up;}
     stat();}
+  const TAP={squat:"d",swing:"w",cast:"w",feel:"w",lift:"h"},hit=k=>{note("T"+k);link.send({e:k,p:20,tp:1});};
+  const lbl=()=>{const l=el.querySelector(".lb"),g=el.querySelector(".gr");if(l&&ctx==="sled"){l.textContent=CT.sled[1];g.textContent=CT.sled[2];}};
+  // 움직임 적어 두기: 달리기·썰매 때의 센서 값(마지막 2분 30초). 큰 화면에서 「움직임 저장하기」를 누를 때만 그 컴퓨터로 보냄
+  let rec=[],eul=null,rqT=-9999,rel=null;const note=k=>{if(/run|swing|squat|sled/.test(ctx))rec.push([Math.round(performance.now()),ctx,k]);};
+  function sendRec(){const r=link.direct?rec:rec.slice(-2500),s=JSON.stringify({v:4,ua:navigator.userAgent,face,col:"t_ms,ax,ay,az(x100),alpha,beta,gamma(x10),ctx,steer(x100)",ang:(screen.orientation&&screen.orientation.angle)||0,rec:r}),N=Math.ceil(s.length/12000);for(let i=0;i<N;i++)link.send({rk:i,n:N,d:s.slice(i*12000,(i+1)*12000)});}
   function stat(){const c=$("cs");if(c)c.textContent=link&&link.lost?"큰 화면과 끊겼어요. QR을 다시 찍어 주세요":!seen&&started?(performance.now()-t0>5000?"움직임이 안 잡혀요. 이 주소를 크롬으로 열어 주세요":"움직임 센서를 기다리는 중"):link&&link.direct?"TV와 바로 이어졌어요":link?"TV와 이어졌어요 (인터넷을 거쳐서)":"";}
   function onMsg(o){
-    if(o.ctx&&(o.ctx!==ctx)){const was=ctx;ctx=o.ctx;ask=!!o.ask;det.set(ctx);if(!(o.ctx==="sled"&&was==="pause"))steer=mkSteer();still=0;if(!started)return;if(!/run|wait|feel|sled/.test(ctx))buzz(35);draw();}
-    if(o.dk&&started&&ctx==="sled"){det.near();buzz([70,40,70]);const l=el.querySelector(".lb"),g=el.querySelector(".gr");if(l){l.textContent="숙여!";g.textContent="몸을 확 낮춰요";clearTimeout(dkT);dkT=setTimeout(()=>{if(ctx==="sled")draw();},2600);}}
-    if(o.sd){steer.learn(o.sd);const l=el.querySelector(".lb");if(l&&ctx==="sled"){l.textContent=o.sd<0?"← 왼쪽!":"오른쪽! →";buzz(40);clearTimeout(dkT);dkT=setTimeout(()=>{if(ctx==="sled")draw();},6500);}}
+    if(o.ctx&&(o.ctx!==ctx)){const was=ctx;ctx=o.ctx;ask=!!o.ask;det.set(ctx);if(o.ctx==="sled"){if(was==="pause")steer.re(face);else steer=mkSteer(face);tm=0;}still=0;if(!started)return;if(!/run|wait|feel|sled/.test(ctx))buzz(35);draw();}
+    if(o.dk&&started&&ctx==="sled"){det.near();buzz([70,40,70]);const l=el.querySelector(".lb"),g=el.querySelector(".gr");if(l){l.textContent="숙여!";g.textContent="몸을 낮추거나 「숙이기」를 눌러요";clearTimeout(dkT);dkT=setTimeout(lbl,2600);}}
+    if(o.np)det.np=1;if(o.rq&&performance.now()-rqT>3000){rqT=performance.now();sendRec();}
+    if(o.sd){steer.learn(o.sd);note("sd"+o.sd);const l=el.querySelector(".lb");if(l&&ctx==="sled"){l.textContent=o.sd<0?"← 왼쪽!":"오른쪽! →";buzz(40);clearTimeout(dkT);dkT=setTimeout(lbl,4000);}}
     if(o.b)buzz(o.b);if(o.s)ping(o.s);
   }
   // ── 잇기: 페이지가 열리자마자 큰 화면을 찾아 둠. 「준비됐어요」는 인터넷을 기다리지 않고 바로 셋을 셈(12-26)
@@ -362,7 +385,7 @@ async function phone(code){
   }
   async function begin(){
     try{pac=pac||new(window.AudioContext||window.webkitAudioContext)();pac.resume().catch(()=>{});}catch(e){}
-    buzz(30);intro("움직임 센서를 물어보면 허락을 눌러 주세요","눌렀어요!");
+    look();buzz(30);intro("움직임 센서를 물어보면 허락을 눌러 주세요","눌렀어요!");
     try{const f=document.documentElement.requestFullscreen;if(f)f.call(document.documentElement).catch(()=>{});}catch(e){}
     try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){const r=await within(DeviceMotionEvent.requestPermission(),20000);if(r!=="granted"){intro("움직임 센서를 허락해야 달등이 될 수 있어요. 다시 눌러 주세요.");return;}if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await within(DeviceOrientationEvent.requestPermission(),4000);}}catch(e){}
     wake();if(!awake){awake=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake();});}
@@ -379,7 +402,7 @@ async function phone(code){
   addEventListener("error",e=>{if(e.message)oops(e.message);});addEventListener("unhandledrejection",e=>oops(e.reason&&e.reason.message));
   addEventListener("hashchange",()=>location.reload());addEventListener("pageshow",e=>{if(e.persisted)location.reload();});
   // 핸드폰에서 나는 작은 소리
-  let pac=null,mute=0,steer=mkSteer(),RM=null,still=0,lastT=0,lastD=0,lastS=9,lastH=0;
+  let pac=null,mute=0,face=null,fr=[],sv=0,tm=0,tmT=0,tch=0,tcT=0,steer=mkSteer(),RM=null,still=0,lastT=0,lastD=0,lastS=9,lastH=0;
   function ping(k){if(!pac)return;const n=pac.currentTime,t=(f,d,v,to,w)=>{const o=pac.createOscillator(),g=pac.createGain();o.type=w||"sine";o.frequency.setValueAtTime(f,n+(t.o||0));if(to)o.frequency.exponentialRampToValueAtTime(to,n+(t.o||0)+d);g.gain.setValueAtTime(.0001,n+(t.o||0));g.gain.exponentialRampToValueAtTime(v,n+(t.o||0)+.01);g.gain.exponentialRampToValueAtTime(.0001,n+(t.o||0)+d);o.connect(g);g.connect(pac.destination);o.start(n+(t.o||0));o.stop(n+(t.o||0)+d+.03);};
     if(k==="coin")t(1568,.14,.16);if(k==="bell")[1047,1319,1568,2093].forEach((f,i)=>{t.o=i*.07;t(f,.7,.2);});if(k==="splash")t(420,.3,.3,140);if(k==="plop")t(520,.14,.25,1100);if(k==="tick")t(900,.03,.05);if(k==="bite")[0,.27,.54].forEach(o=>{t.o=o;t(180,.2,.4,90,"triangle");});}
   let up=null,sgn=1,sgnN=0,grav=[0,0,0];
@@ -391,20 +414,28 @@ async function phone(code){
       if(!hasLin){ax=gx-u[0]*9.81*sgn;ay=gy-u[1]*9.81*sgn;az=gz-u[2]*9.81*sgn;}
       ax*=sgn;ay*=sgn;az*=sgn;}
     det.push(ax,ay,az,u,t);
-    if(ctx==="sled"){const v=steer(RM||[[1,0,0],[0,1,0],u],t);if(t-lastD>.05){lastD=t;const e=$("til");if(e)e.firstElementChild.style.transform=`translateX(${(v*100).toFixed(0)}%)`;}
-        if(link.direct?t-lastT>.033:(t-lastT>.13&&(Math.abs(v-lastS)>.08||(!v&&lastS)))){lastT=t;lastS=v;link.send({t:Math.round(v*100)/100});}}
+    if(eul&&/run|swing|squat|sled/.test(ctx)){rec.push([Math.round(performance.now()),Math.round(ax*100),Math.round(ay*100),Math.round(az*100),...eul,ctx,Math.round(sv*100)]);if(rec.length>9600)rec.splice(0,600);}
+    if(ctx==="sled"){let v=steer(RM||upR(u),t);const age=performance.now()-tcT;if(tch&&age<15000&&!(age>3000&&Math.abs(v)>.6&&v*tch<0))v=tch*.95;else if(tm){tmT=Math.abs(v)>.4?tmT||t:0;if(tmT&&t-tmT>.3)tm=0;else v=0;}sv=v; // 엄지로 옮긴 뒤에는 그 자리에 머물고, 분명히 기울이면 다시 기울이기로if(t-lastD>.05){lastD=t;const e=$("til");if(e)e.firstElementChild.style.transform=`translateX(${(v*100).toFixed(0)}%)`;}
+        if(link.direct?t-lastT>.033:(t-lastT>.13&&(Math.abs(v-lastS)>.08||(!v&&lastS)))){lastT=t;lastS=v;link.send({t:Math.round(v*100)/100,k:tm});}}
     if(ctx==="lift"){const m=Math.hypot(ax,ay,az);still=m<2.6?still+Math.min(.05,Math.max(0,t-lastH)):Math.max(0,still-.03);lastH=t;if(still>.6){still=0;link.send({e:"h",p:1});}}else lastH=t;
   }
+  // 방향 센서가 없으면 중력만으로: 화면이 나를 본다고 치고 어림
+  const upR=u=>{let f=[u[0]*u[2],u[1]*u[2],u[2]*u[2]-1],m=Math.hypot(...f);if(m<.4){f=[-u[0]*u[1],1-u[1]*u[1],-u[2]*u[1]];m=Math.hypot(...f)||1;}f=f.map(x=>x/m);return[[f[1]*u[2]-f[2]*u[1],f[2]*u[0]-f[0]*u[2],f[0]*u[1]-f[1]*u[0]],f,u];};
+  // 버튼을 누른 때 = 화면을 보고 있는 때. 누르기 0.5초 전부터 0.12초 뒤까지, 핸드폰이 가만했던 순간의 앞쪽만 모음(누르고 팔을 내리는 동안은 안 봄)
+  function look(){const t=performance.now(),get=(a,b)=>{let x=0,y=0,n=0;for(const q of fr)if(q[0]>=t+a&&q[0]<=t+b){const w=1/(1+q[4]*q[4]*4);x+=q[1]*w;y+=q[2]*w;n++;}const m=Math.hypot(x,y);return n>2&&m>1e-3?[x/m,y/m]:null;};
+    const put=F=>{if(F){face=F;note("face"+F.map(v=>v.toFixed(2)));}return!!F;};setTimeout(()=>{if(!put(get(-500,120)))setTimeout(()=>put(get(0,600)),500);},130);}
   function sensors(){
-    addEventListener("deviceorientation",e=>{if(e.beta==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;up=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)];const a=(e.alpha||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);RM=[[ca*cg-sa*sb*sg,-cb*sa,cg*sa*sb+ca*sg],[cg*sa+ca*sb*sg,ca*cb,sa*sg-ca*cg*sb],[-cb*sg,sb,cb*cg]];});
+    addEventListener("deviceorientation",e=>{if(e.beta==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;up=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)];const a=(e.alpha||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);RM=[[ca*cg-sa*sb*sg,-cb*sa,cg*sa*sb+ca*sg],[cg*sa+ca*sb*sg,ca*cb,sa*sg-ca*cg*sb],[-cb*sg,sb,cb*cg]];eul=[Math.round((e.alpha||0)*10),Math.round(e.beta*10),Math.round(e.gamma*10)];
+      const n=performance.now(),p=fr[fr.length-1],q=RM[2],dt=p?Math.max(5,n-p[0]):99,sp=p?Math.hypot(q[0]-p[3][0],q[1]-p[3][1],q[2]-p[3][2])/dt*1000:9;fr.push([n,...faceOf(RM,(screen.orientation&&screen.orientation.angle)||0),q,sp]);if(fr.length>90)fr.shift();});
     addEventListener("devicemotion",e=>{const a=e.acceleration,g=e.accelerationIncludingGravity;const lin=!!(a&&a.x!=null);if(!lin&&!(g&&g.x!=null))return;const G=g&&g.x!=null?g:{x:0,y:0,z:0};feed(lin?a.x:0,lin?a.y:0,lin?a.z:0,G.x,G.y,G.z,e.timeStamp/1000,lin);});
   }
   let wl=null;async function wake(){try{wl=await navigator.wakeLock.request("screen");}catch(e){}}
-  window.__dalp={get det(){return det;},get link(){return link;},get ctx(){return ctx;},emit:(k,p)=>link.send({e:k,p:p||15}),begin,get seen(){return seen;}};
-  det=mkDet((k,p)=>{if(!started)return;
+  window.__dalp={get det(){return det;},get link(){return link;},get ctx(){return ctx;},get face(){return face;},get rec(){return rec;},emit:(k,p)=>link.send({e:k,p:p||15}),begin,get seen(){return seen;}};
+  det=mkDet((k,p)=>{if(!started)return;if(k!=="s")note(k);
       if(k==="w"&&/swing|cast/.test(ctx))buzz(32);if(k==="w"&&ctx==="feel"&&performance.now()<mute)return;
       if(k==="c")buzz(45);if(k==="u")buzz([20,40,40]);
       link.send({e:k,p:Math.round(p*10)/10});});
+  if(!(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)){sens=true;sensors();}
   intro();seek();
 }
 
@@ -815,7 +846,7 @@ function gain(n){G.lt+=n;G.mochi++;}
 function coin(x,y,z){gain(1);SF.coin();burst(x,y,z,4,STARC,3,.1);}
 /* ── 처음 한 번: 달리기·휘두르기·숙이기를 진짜로 해 보고 출발 ── */
 const PR=[{c:"run",b:"달려요!",t:"핸드폰을 쥐고 제자리에서 달려요",h:"팔을 앞뒤로 크게 흔들어요",n:10},{c:"swing",b:"휘둘러요!",t:"핸드폰 쥔 손을 옆으로 크게",h:"꼭 쥐고, 더 빠르게 휙!",n:2},{c:"squat",b:"숙여요!",t:"무릎을 굽혀 앉았다 일어나요",h:"핸드폰을 가슴 앞에 쥐고, 몸 전체를 낮춰요",n:2}];
-function prStep(i){G.pr=i;G.pn=0;G.pt=0;G.pd=0;G.cro=0;if(i<PR.length){ctx(PR[i].c);say(PR[i].b+" "+PR[i].t);return;}LS.set("tut",1);G.pr=null;G.t=0;G.lt=G.show=0;G.nStep=0;G.plan=null;ctx("run");pop("이제 진짜 출발!");say("잘했어요! 이제 진짜 출발해요");}
+function prStep(i){G.pr=i;G.pn=0;G.pt=0;G.pd=0;G.cro=0;if(i<PR.length){ctx(PR[i].c);if(link)link.send({np:1});say(PR[i].b+" "+PR[i].t);return;}LS.set("tut",1);G.pr=null;G.t=0;G.lt=G.show=0;G.nStep=0;G.plan=null;ctx("run");pop("이제 진짜 출발!");say("잘했어요! 이제 진짜 출발해요");}
 function prIn(k){const c=PR[G.pr].c;if(k==="u"){G.cro=0;return;}if(G.pd)return;if(k===(c==="run"?"s":c==="swing"?"w":"d")){G.pn++;if(k==="w"){G.swA=1;SF.whoosh();flash=.25;}if(k==="d"){G.cro=1;G.croT=G.el;SF.whoosh();}if(k!=="s")pop(G.pn<2?"좋아요! 한 번 더":"바로 그거예요!");if(G.pn>=PR[G.pr].n){G.pd=.01;SF.coin();psnd("coin");if(k==="s")pop("잘 달려요!");}}}
 function tPrac(dt,wd){G.pt+=dt;G.R+=(9-G.R)*(1-Math.exp(-dt));if(G.cro&&G.el-G.croT>1.6)G.cro=0;move(2.6+G.cad*(PR[G.pr].c==="run"?4.1:0),dt,wd);if(G.pd){G.pd+=dt;if(G.pd>1.3)prStep(G.pr+1);}else if(G.pt>28){pop("게임에서 또 해 봐요");prStep(G.pr+1);}}
 /* ── 몸 신호 ── */
@@ -839,16 +870,17 @@ function tick(dt){if(auto)auto(dt);if(G.hs>0){G.hs-=dt;return;}G.slow=Math.min(1
   G.show+=(G.lt-G.show)*(1-Math.exp(-dt*5));G.duck=Math.max(0,G.duck-dt*.9);G.wob=Math.max(0,G.wob-dt*1.4);
   ({run:tRun,sled:tSled,fish:tFish,give:tGive})[s.ty](dt,wd);}
 function tRun(dt,wd){if(G.pr!=null)return tPrac(dt,wd);if(G.cro&&G.el-G.croT>2.5)G.cro=0;let tv=2.8+G.cad*4.4;const c=G.ch&&G.ch.st===0;if(c)tv=Math.max(tv,9);if(G.da&&G.da.t<9)tv=4+G.cad*5.4;if(G.jump>0)tv=Math.max(tv,10);
-  const o=G.ob;if(o&&!o.st){const d=o.d-pos;if(d<7)tv=Math.min(tv,5.5);}for(const e of G.ents)if(e.st===1&&e.ty==="squat"&&e.d-pos<7&&e.d-pos>-1){G.duck=1;tv=Math.max(tv,10);}
+  const o=G.ob;if(o&&!o.st&&o.ty==="squat"&&G.cro&&G.el-G.croT>.5&&o.d-pos<seeD()*.7)beatOb();if(o&&!o.st){const d=o.d-pos;if(d<7)tv=Math.min(tv,5.5);}for(const e of G.ents)if(e.st===1&&e.ty==="squat"&&e.d-pos<7&&e.d-pos>-1){G.duck=1;tv=Math.max(tv,10);}
   G.R+=(5.5+clamp(G.cad,0,3.4)*4.8+(G.ch?5:0)+(G.da?6:0)-G.R)*(1-Math.exp(-dt*1.1));move(tv,dt,wd);const nx=px(pos+1.6)*(G.ch?.5:1);G.vx+=((nx-G.x)*5-G.vx)*(1-Math.exp(-dt*7));G.x+=G.vx*wd;
   for(const q of rows)for(const m of q.mo)if(m.visible){m.rotation.y+=dt*3;m.position.y=.95+Math.sin(G.el*3+m.userData.d)*.12;const d=m.userData.d-pos;if(d<.6&&d>-4&&G.jump<1.5){m.visible=false;coin(HP.x,1,-.4);}}
   road(dt,wd);}
 const s_dur=()=>G.seg.dur;
 function move(tv,dt,wd){G.v+=(tv-G.v)*(1-Math.exp(-dt*3));pos+=G.v*wd;G.ph+=dt*Math.max(G.cad,G.v>2.8?1.9:.9)*Math.PI;for(const o of rows){if(o.i*GAP<pos-26)dress(o,o.i+NR);if(!o.lit&&o.i*GAP<pos+7&&o.i>=0&&G.t>.3){o.lit=.01;G.lit++;SF.lamp();}}}
 function tSled(dt,wd){const cr=G.cro&&G.el-G.croT<7;if(G.cro&&!cr)G.cro=0;// 먼저 한 번씩 기울여 보기: 지금 쥔 모양이 가운데가 됨
-  if(G.sk==null){G.sk=0;G.st=0;for(const c of course){c.d=c.d0;}}if(G.sk<3){G.st+=dt;const w=G.steer;if(G.sk===0&&G.st>2.3){G.sk=1;G.st=0;link&&link.send({sd:-1});say("왼쪽으로 기울여요");}else if(G.sk===1&&(w<-.45||G.st>6)){if(w<-.45){pop("좋아요!");SF.coin();psnd("coin");buzz(30);}G.sk=2;G.st=-.5;G.sR=0;say("이제 오른쪽!");}else if(G.sk===2&&G.st>0&&!G.sR){G.sR=1;link&&link.send({sd:1});}else if(G.sk===2&&G.st>.25&&(w>.45||G.st>6)){if(w>.45){SF.coin();psnd("coin");buzz(30);}pop("출발!");G.sk=3;}G.t=0;for(const c of course)c.d=c.d0+pos-14;if(G.sk===3)for(const c of course)c.m.position.z=-c.d;}
+  if(G.sk==null){G.sk=0;G.st=0;for(const c of course){c.d=c.d0;}}if(G.sk<3){G.st+=dt;const w=G.steer;if(G.sk===0&&G.st>2.3){G.sk=1;G.st=0;link&&link.send({sd:-1});say("왼쪽으로 기울여요");}else if(G.sk===1&&G.st>0&&(w<-.45||G.st>6)){if(w<-.45){pop("좋아요!");SF.coin();psnd("coin");buzz(30);}G.sk=2;G.st=-.5;G.sR=0;say("이제 오른쪽!");}else if(G.sk===2&&G.st>0&&!G.sR){G.sR=1;link&&link.send({sd:1});}else if(G.sk===2&&G.st>.25&&(w>.45||G.st>6)){if(w>.45){SF.coin();psnd("coin");buzz(30);}pop("출발!");G.sk=3;}G.t=0;for(const c of course)c.d=c.d0+pos-14;if(G.sk===3)for(const c of course)c.m.position.z=-c.d;}
   const tv=G.sk<3?9:(G.t>s_dur()-2?9:16)+(cr?7:0);
-  G.vx+=(clamp(G.steer,-1,1)*11.5-G.vx)*(1-Math.exp(-dt*8.5));G.x+=G.vx*wd;const lim=U.pw.value+.9;if(Math.abs(G.x)>lim){G.x=Math.sign(G.x)*lim;G.vx*=-.25;}
+  const lim=U.pw.value+.9,sw=clamp(G.steer,-1,1); // 기울이기는 기운 만큼 그 자리로, 화살표는 누르는 동안 그쪽으로(12-26)
+  if(G.tk)G.vx+=(sw*9.5-G.vx)*(1-Math.exp(-dt*11));else G.vx+=(clamp((sw*lim-G.x)*7,-15,15)-G.vx)*(1-Math.exp(-dt*14));G.x+=G.vx*wd;if(Math.abs(G.x)>lim){G.x=Math.sign(G.x)*lim;G.vx*=-.25;}
   G.R+=(14+(cr?6:0)-G.R)*(1-Math.exp(-dt*1.5));move(tv,dt,wd);let near=null;
   for(const c of course){const d=c.d-pos;const on=d>-9&&d<118&&!(c.got&&c.ty==="s")&&c.d0<16+18*s_dur()&&G.sk===3;c.m.visible=on&&!c.hd;if(!on||c.got)continue;if(c.ty==="s"){c.m.rotation.y+=dt*3;if(d<1.1&&d>-1.4&&Math.abs(c.x-G.x)<1.6&&Math.abs(c.y-(G.jump+.8))<1.7){c.got=1;coin(c.x,c.y+.2,-d);psnd("coin");buzz(12);}continue;}
     if(c.ty==="g"&&d>0&&d<44){near=c;if(!c.sd){c.sd=1;link&&link.send({dk:1});say("숙여!");}}
@@ -870,10 +902,14 @@ function tGive(dt){const h=homes[G.tg];if(!G.won){G.R+=(5+G.lift*2.4-G.R)*(1-Mat
   if(G.won>1.4&&!G.said){G.said=1;$("bub").innerHTML=`<b>${NB[G.tg][0]}</b>${NB[G.tg][1]}`;$("bub").hidden=false;psnd("coin");}if(G.won>6.4)finish(false);}
 function finish(part){if(!G||G.over)return;G.over=true;ctx("done");$("hud").hidden=true;$("bub").hidden=true;const min=Math.max(1,Math.round(G.el/60)),n=V.n,log=LS.get("log",[]);log.push({t:Date.now(),min,steps:G.nStep,lt:Math.round(G.lt),part:part?1:0});LS.set("log",log.slice(-400));const g=G;
   const show=()=>{if(G!==g)return;clearOb();setView("home");const o=$("over");o.hidden=false;o.className="layer end";const k=Math.min(12,n);
-    o.innerHTML=`<div class="disc lft in"><h2>${part?"여기까지도 환한 밤!":NB[g.tg][0]+"네 집이 환해졌어요"}</h2><div class="tot">${min}분</div><p>움직여서 달빛 ${Math.round(g.lt)}만큼을 모았어요</p><div class="hs">${homes.map((_,i)=>`<i class="${i<k?"on":""}${!part&&i===g.tg?" new":""}">${HI}</i>`).join("")}</div><p class="nn">${n>=12?"온 마을이 환해지고, 보름달이 떴어요!":n?`불 켜진 집 ${n}채. 이 불은 꺼지지 않아요`:"다음 밤에 첫 불을 켜 봐요"}</p><button class="btn" id="bAg">마을로</button></div>`;
-    $("bAg").onclick=()=>{o.hidden=true;G=null;$("menu").hidden=false;$("home").hidden=!!link;$("join").hidden=!link;ctx("wait");homeTxt();};};
+    o.innerHTML=`<div class="disc lft in"><h2>${part?"여기까지도 환한 밤!":NB[g.tg][0]+"네 집이 환해졌어요"}</h2><div class="tot">${min}분</div><p>움직여서 달빛 ${Math.round(g.lt)}만큼을 모았어요</p><div class="hs">${homes.map((_,i)=>`<i class="${i<k?"on":""}${!part&&i===g.tg?" new":""}">${HI}</i>`).join("")}</div><p class="nn">${n>=12?"온 마을이 환해지고, 보름달이 떴어요!":n?`불 켜진 집 ${n}채. 이 불은 꺼지지 않아요`:"다음 밤에 첫 불을 켜 봐요"}</p><button class="btn" id="bAg">마을로</button>${link?MVB:""}</div>`;
+    mvBtn();$("bAg").onclick=()=>{o.hidden=true;G=null;$("menu").hidden=false;$("home").hidden=!!link;$("join").hidden=!link;ctx("wait");homeTxt();};};
   wipe("",show);}
-function pause(on,msg){if(!G||G.over||G.paused===on)return;flush();G.paused=on;const o=$("over");o.hidden=!on;if(on){lastCtxP=lastCtx;ctx("pause");o.className="layer";o.innerHTML=`<div class="disc mid in"><h2>${msg||"잠깐 멈췄어요"}</h2><p style="margin:calc(var(--u)*2) 0 calc(var(--u)*4)">숨을 고르고, 준비되면 이어서 가요.</p><button class="btn" id="bR">이어서 가기</button><button class="lk" id="bE" style="margin-top:calc(var(--u)*2.4)">여기까지 할래요</button></div>`;$("bR").onclick=()=>pause(false);$("bE").onclick=()=>{G.paused=false;finish(true);};try{speechSynthesis.cancel();}catch(e){}}else{lastCtx="";ctx(lastCtxP);}}
+/* 움직임 저장하기: 핸드폰이 적어 둔 센서 값을 이 컴퓨터에 파일로. 인터넷에 올리지 않음 */
+const MVB='<button class="lk" id="bMv" style="display:block;margin:calc(var(--u)*2.4) auto 0">움직임 저장하기</button>';let mvP=null,mvT=0;
+function mvBtn(){const b=$("bMv");if(b)b.onclick=()=>{mvP=[];b.textContent="핸드폰에서 받는 중이에요";link.send({rq:1},1);clearTimeout(mvT);mvT=setTimeout(()=>{mvP=null;if($("bMv"))$("bMv").textContent="받지 못했어요. 다시 눌러 주세요";},9000);};}
+function mvGot(o){if(!mvP)return;mvP[o.rk]=o.d;if(mvP.filter(x=>x!=null).length<o.n)return;clearTimeout(mvT);const s=mvP.join("");mvP=null;if(/"rec":\[\]/.test(s)){if($("bMv"))$("bMv").textContent="아직 적힌 움직임이 없어요. 조금 달린 뒤에 눌러 주세요";return;}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"application/json"}));a.download="dal-tokki-move.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);if($("bMv"))$("bMv").textContent="저장했어요. 다운로드 폴더에 있어요";}
+function pause(on,msg){if(!G||G.over||G.paused===on)return;flush();G.paused=on;const o=$("over");o.hidden=!on;if(on){lastCtxP=lastCtx;ctx("pause");o.className="layer";o.innerHTML=`<div class="disc mid in"><h2>${msg||"잠깐 멈췄어요"}</h2><p style="margin:calc(var(--u)*2) 0 calc(var(--u)*4)">숨을 고르고, 준비되면 이어서 가요.</p><button class="btn" id="bR">이어서 가기</button><button class="lk" id="bE" style="margin-top:calc(var(--u)*2.4)">여기까지 할래요</button>${link?MVB:""}</div>`;mvBtn();$("bR").onclick=()=>pause(false);$("bE").onclick=()=>{G.paused=false;finish(true);};try{speechSynthesis.cancel();}catch(e){}}else{lastCtx="";ctx(lastCtxP);}}
 
 /* ── 화면 전환 ── */
 let wpF=null,wpT=0;
@@ -885,8 +921,8 @@ const HI='<svg viewBox="0 0 40 40"><path d="M3 19C10 17 16 11 20 5c4 6 10 12 17 
 const setT=(e,t)=>{if(e._t!==t){e._t=t;e.textContent=t;}};
 function hud(){const s=G.seg,ty=s.ty;let b="",t="",f="run",c="run",need=0,dn=0;
   if(ty==="run"&&G.pr!=null){const p=PR[G.pr];b=p.b;t=G.pt>9&&!G.pd?p.h:p.t;f=p.c;c=p.c==="run"?"run":"act";need=p.n;dn=Math.min(p.n,G.pn);}
-  else if(ty==="run"){const o=G.ob;if(G.ch&&G.ch.st===0){b="달려요!!";t="눈덩이보다 빠르게";c="act";}else if(G.da&&!G.da.ok&&G.da.t<9){b="전속력!";t="빨리 달릴수록 별이 쏟아져요";c="act";need=10;dn=Math.floor((G.da.n||0)/2);}else if(o&&!o.st&&o.d-pos<seeD()){f=o.ty;c="act";b=o.ty==="swing"?"휘둘러!":"숙여!";t=o.ty==="squat"?"앉았다 일어나요":o.ice?"얼음벽을 부숴요":o.sm?"한꺼번에 날려요":"어둑이에게 잡힌 친구를 구해요";}else if(G.t<5||G.cad<.3){b="달려요!";t="빨리 달릴수록 빛이 넓어져요";}}
-  else if(ty==="sled"){if(G.near){b="숙여!";t="몸을 확 낮춰요";f="squat";c="act";}if(!b&&(G.sk==null||G.sk<3)){f="sled";c=G.sk?"act":"run";b=!G.sk?"편하게 쥐어요":G.sk===1?"← 왼쪽!":"오른쪽! →";t=G.sk?"핸드폰을 그쪽으로 기울여요":"지금 쥔 모양이 가운데예요";}const e=$("tilt").firstElementChild;e.style.transform=`translateX(${(G.steer*100).toFixed(0)}%)`;}
+  else if(ty==="run"){const o=G.ob;if(G.ch&&G.ch.st===0){b="달려요!!";t="눈덩이보다 빠르게";c="act";}else if(G.da&&!G.da.ok&&G.da.t<9){b="전속력!";t="빨리 달릴수록 별이 쏟아져요";c="act";need=10;dn=Math.floor((G.da.n||0)/2);}else if(o&&!o.st&&o.d-pos<seeD()){f=o.ty;c="act";b=o.ty==="swing"?"휘둘러!":"숙여!";t=o.ty==="squat"?"앉아요. 핸드폰 화면을 눌러도 돼요":o.ice?"얼음벽을 부숴요":o.sm?"한꺼번에 날려요":"어둑이에게 잡힌 친구를 구해요";}else if(G.t<5||G.cad<.3){b="달려요!";t="빨리 달릴수록 빛이 넓어져요";}}
+  else if(ty==="sled"){if(G.near){b="숙여!";t="앉아요. 핸드폰 화면을 눌러도 돼요";f="squat";c="act";}if(!b&&(G.sk==null||G.sk<3)){f="sled";c=G.sk?"act":"run";b=!G.sk?"편하게 쥐어요":G.sk===1?"← 왼쪽!":"오른쪽! →";t=G.sk?"기울이거나, 핸드폰 화면의 화살표를 눌러요":"그대로 잠깐 멈춰요";}const e=$("tilt").firstElementChild;e.style.transform=`translateX(${(G.steer*100).toFixed(0)}%)`;}
   else if(ty==="fish"){if(G.fs==="cast"){b="던져요!";t="크게 한 번 휘둘러요";f="cast";c="act";}else if(G.fs==="wait"||(G.fs==="bite"&&G.ft<.8)){b="쉿…";t="크게 떨리면 휘둘러요. 살짝은 속임수예요";f="feel";c="calm";}else if(G.fs==="bite"){b="지금!";t="휘둘러요";f="swing";c="act";}else if(G.fs==="reel"){b="당겨요!";t="제자리에서 빨리 달려요";need=12;dn=Math.min(12,G.reel);c="act";}}
   else if(!G.won){b="높이 들어요";t="핸드폰 화면을 집 쪽으로, 가만히";f="lift";c="calm";need=4;dn=G.lift;}
   $("tilt").hidden=ty!=="sled"||view!=="sled";if(view!==ty)b="";const P=$("prompt"),k=b+f;if(P._k!==k){P._k=k;P.className=b?"on pi "+c:P.className.replace(/on|pi/g,"");if(b){$("vb").textContent=b;$("gd").innerHTML=fig(f);}}if(b)setT($("sb"),t);
@@ -956,7 +992,9 @@ let still=false,late=0;function frame(now){requestAnimationFrame(frame);if(still
 setView("home");
 /* ── 핸드폰 받기 ── */
   const jstep=n=>[...document.querySelectorAll("#join li")].forEach((e,i)=>e.className=i<n?"ok":i===n?"now":"");jstep(0);
-  function onMsg(o){if(o.t!=null){if(G)G.steer=clamp(o.t,-1,1);return;}if(o.e)input(o.e,o.p);if(o.go){if(!G||G.over)start();else link.send({ctx:lastCtx},1);}
+  function onMsg(o){if(o.t!=null){if(G){G.steer=clamp(o.t,-1,1);G.tk=!!o.k;}return;}if(o.rk!=null){mvGot(o);return;}if(o.e){ // 화면을 누르면서 몸도 움직인 것은 한 번으로
+      if(/^[dw]$/.test(o.e)){const n=performance.now(),l=onMsg[o.e];if(l&&l.tp!==!!o.tp&&n-l.t<700)return;onMsg[o.e]={t:n,tp:!!o.tp};}
+      if(!(o.tp&&o.e==="w"&&G&&G.seg&&G.seg.ty==="fish"&&G.fs==="wait"))input(o.e,o.p);}if(o.go){if(!G||G.over)start();else link.send({ctx:lastCtx},1);}
     if(o.x)pause(true);if(o.r===1)pause(false);if(o.r===0&&G&&G.paused){G.paused=false;finish(true);}
     if(o.er)$("jst").textContent="핸드폰에서 문제가 생겼어요: "+o.er;else if(o.h!=null&&!G){$("jst").textContent=o.h===2?"핸드폰이 왔어요! 핸드폰에서 「준비됐어요」를 눌러요":o.h?"이어졌어요! 핸드폰을 꼭 쥐어 주세요":"이어졌어요. 움직임 센서를 기다려요";$("bGo").hidden=o.h===2;jstep(o.h===2?1:2);}}
   async function openRoom(){$("home").hidden=true;$("join").hidden=false;$("bGo").hidden=!link;if(sig)return;jstep(0);
@@ -982,7 +1020,7 @@ if(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<
 if(!LS.get("tut",0))how(true);
 $("bKey").onclick=()=>{start();setTimeout(()=>pop("→ 달리기, S 휘두르기, ↓ 숙이기"),1500);};
 const KY={};addEventListener("keydown",e=>{if(!G||G.over)return;const k=e.key;if(k==="Escape"||k==="p"){pause(!G.paused);return;}if(G.paused)return;const sl=G.seg.ty==="sled";
-  if(k==="ArrowRight"||k==="ArrowLeft"){if(sl)G.steer=k==="ArrowRight"?.9:-.9;else if(!e.repeat)input("s",6);}else if(e.repeat)return;else if(k==="s"||k==="S"||k==="ㄴ")input("w",20);else if(k==="ArrowDown")input("d");else if(k===" "){e.preventDefault();input(G.seg.ty==="give"?"h":"w",20);}});
+  if(k==="ArrowRight"||k==="ArrowLeft"){if(sl){G.tk=true;G.steer=k==="ArrowRight"?.9:-.9;}else if(!e.repeat)input("s",6);}else if(e.repeat)return;else if(k==="s"||k==="S"||k==="ㄴ")input("w",20);else if(k==="ArrowDown")input("d");else if(k===" "){e.preventDefault();input(G.seg.ty==="give"?"h":"w",20);}});
 addEventListener("keyup",e=>{if(e.key==="ArrowDown")input("u");if(G&&/Arrow(L|R)/.test(e.key)&&G.seg.ty==="sled")G.steer=0;});
 let wl;document.addEventListener("visibilitychange",()=>{if(document.hidden)pause(true);});const wake=async()=>{try{wl=await navigator.wakeLock.request("screen");}catch(e){}};addEventListener("pointerdown",wake);
 window.__dal={sim(sec,dt){flush();for(let t=0;t<sec&&G&&!G.over;t+=dt){tick(dt);flush();}},see(sec){flush();for(let t=0;t<sec;t+=1/30){if(G&&!G.over&&!G.paused){tick(1/30);flush();}if(G&&!G.over)hud();step(1/30,(last+=33)/1000);}draw();},enter(i){enter(i);flush();},get G(){return G;},get link(){return link;},get code(){return code;},get qr(){return qrUrl;},get view(){return view;},get ql(){return ql;},set still(v){still=v;},set ql(v){ql=v;size();},S,V,U,R,B,cam,homes,course,world,ball,draw,start,input,pause,finish,setView,set speed(v){speed=v;},set auto(f){auto=f;},get pos(){return pos;}};
